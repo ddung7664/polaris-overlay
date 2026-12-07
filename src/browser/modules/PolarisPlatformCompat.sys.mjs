@@ -6,6 +6,10 @@ const PREF_ENABLED = "polaris.compat.platform_override.enabled";
 const PREF_TARGET_DOMAINS = "polaris.compat.platform_override.target_domains";
 const PREF_PROFILE = "polaris.compat.platform_override.profile";
 
+const DOMAIN_PATH_PREFIXES = {
+  "apis.naver.com": ["/service/", "/nng_main/"],
+};
+
 function getGeckoMajorVersion() {
   const ver = Services.appinfo?.platformVersion || "153.0";
   const match = /^(\d+)/.exec(ver);
@@ -67,6 +71,26 @@ export function matchesTargetDomain(host, domains) {
   return domains.some(
     domain => normalizedHost === domain || normalizedHost.endsWith(`.${domain}`)
   );
+}
+
+/**
+ * Checks host matching against target domains and applies domain-specific
+ * path prefix restrictions (e.g. apis.naver.com -> /service/, /nng_main/).
+ */
+export function matchesTargetRequest(host, pathname, domains) {
+  if (!matchesTargetDomain(host, domains)) {
+    return false;
+  }
+  const normalizedHost = host.toLowerCase();
+  for (const [domain, prefixes] of Object.entries(DOMAIN_PATH_PREFIXES)) {
+    if (normalizedHost === domain || normalizedHost.endsWith(`.${domain}`)) {
+      return (
+        typeof pathname === "string" &&
+        prefixes.some(prefix => pathname.startsWith(prefix))
+      );
+    }
+  }
+  return true;
 }
 
 /**
@@ -139,13 +163,15 @@ export const PolarisPlatformCompat = {
     }
 
     let host;
+    let path = "";
     try {
       host = channel.URI?.host;
+      path = channel.URI?.filePath || channel.URI?.pathQueryRef || "";
     } catch {
       return;
     }
 
-    if (!matchesTargetDomain(host, this._targetDomains)) {
+    if (!matchesTargetRequest(host, path, this._targetDomains)) {
       return;
     }
 

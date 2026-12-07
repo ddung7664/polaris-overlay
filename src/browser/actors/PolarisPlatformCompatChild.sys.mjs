@@ -3,7 +3,7 @@
 
 import {
   getPlatformProfile,
-  matchesTargetDomain,
+  matchesTargetRequest,
   parseTargetDomains,
 } from "resource:///modules/PolarisPlatformCompat.sys.mjs";
 
@@ -36,8 +36,10 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
     }
 
     let hostname;
+    let pathname = "";
     try {
       hostname = win.location?.hostname;
+      pathname = win.location?.pathname || "";
     } catch {
       return;
     }
@@ -45,7 +47,7 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
     const domains = parseTargetDomains(
       Services.prefs.getStringPref(PREF_TARGET_DOMAINS, "chzzk.naver.com,apis.naver.com")
     );
-    if (!matchesTargetDomain(hostname, domains)) {
+    if (!matchesTargetRequest(hostname, pathname, domains)) {
       return;
     }
 
