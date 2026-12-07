@@ -1,0 +1,10 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 82">
+  <text x="0" y="60"
+        font-family="Segoe UI, system-ui, -apple-system, sans-serif"
+        font-size="60"
+        font-weight="700"
+        letter-spacing="-1.5"
+        fill="context-fill #1a2332">Polaris</text>
+</svg>

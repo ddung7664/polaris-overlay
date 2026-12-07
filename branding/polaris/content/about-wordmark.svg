@@ -6,7 +6,7 @@
         font-size="56"
         font-weight="700"
         letter-spacing="-1"
-        fill="context-fill">Polaris</text>
+        fill="context-fill #ffffff">Polaris</text>
   <text x="3" y="86"
         font-family="Segoe UI, system-ui, -apple-system, sans-serif"
         font-size="18"

@@ -4,3 +4,4 @@
 # be applied to E:\polaris-build\mozilla-source via `git apply` in scripts/prepare.sh.
 # Empty lines and lines starting with '#' are ignored.
 0001-polaris-vendor.patch
+0002-polaris-policies.patch
