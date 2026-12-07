@@ -1,9 +1,55 @@
 {
   "policies": {
+    "DisableAccounts": true,
+    "DisableFirefoxAccounts": true,
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
+    "DisableFeedbackCommands": true,
+    "DisableDefaultBrowserAgent": true,
+    "DisableRemoteImprovements": true,
     "DisablePocket": true,
     "DontCheckDefaultBrowser": true,
-    "DisableFirefoxAccounts": true
+    "NoDefaultBookmarks": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "SkipTermsOfUse": true,
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "Pocket": false,
+      "Stories": false,
+      "SponsoredPocket": false,
+      "SponsoredStories": false,
+      "Snippets": false,
+      "Locked": false
+    },
+    "FirefoxSuggest": {
+      "WebSuggestions": false,
+      "SponsoredSuggestions": false,
+      "ImproveSuggest": false,
+      "OnlineEnabled": false,
+      "Locked": false
+    },
+    "GenerativeAI": {
+      "Enabled": false,
+      "Chatbot": false,
+      "SmartWindow": false,
+      "LinkPreviews": false,
+      "TabGroups": false,
+      "Locked": false
+    },
+    "UserMessaging": {
+      "WhatsNew": false,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "UrlbarInterventions": false,
+      "SkipOnboarding": true,
+      "MoreFromMozilla": false,
+      "FirefoxLabs": false,
+      "Locked": false
+    },
+    "SupportMenu": {
+      "Title": "Polaris GitHub",
+      "URL": "https://github.com/ddung7664/polaris-overlay"
+    }
   }
 }
