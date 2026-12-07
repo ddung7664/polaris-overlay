@@ -1,7 +1,7 @@
 diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 --- a/modules/libpref/init/all.js
 +++ b/modules/libpref/init/all.js
-@@ -4120,6 +4120,10 @@
+@@ -4120,6 +4120,11 @@
  pref("general.smoothScroll", true, sticky);
  
  // Trigger FOG's Artifact Build support on artifact builds.
@@ -9,9 +9,10 @@ diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
    pref("telemetry.fog.artifact_build", true);
  #endif
 +
-+// Polaris CHZZK streaming & ad-skip toggles (default off)
-+pref("polaris.chzzk.direct_1080p.enabled", false);
-+pref("polaris.chzzk.skip_video_ads.enabled", false);
++// Polaris Media Optimizer (generic defaults, off by default)
++pref("polaris.media.hls_uri_rewrite.enabled", false);
++pref("polaris.media.hls_uri_rewrite.rules", "");
++pref("polaris.media.preroll_skip.enabled", false);
 diff --git a/browser/modules/moz.build b/browser/modules/moz.build
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
@@ -19,7 +20,7 @@ diff --git a/browser/modules/moz.build b/browser/modules/moz.build
      "PartnerLinkAttribution.sys.mjs",
      "PermissionPromptTargeting.sys.mjs",
      "PermissionUI.sys.mjs",
-+    "PolarisPlatformCompat.sys.mjs",
++    "PolarisMediaOptimizer.sys.mjs",
      "PopupAndRedirectBlockerObserver.sys.mjs",
      "ProcessHangMonitor.sys.mjs",
      "ReducedProtectionNotification.sys.mjs",
@@ -31,7 +32,7 @@ diff --git a/browser/actors/moz.build b/browser/actors/moz.build
      "PluginParent.sys.mjs",
      "PointerLockChild.sys.mjs",
      "PointerLockParent.sys.mjs",
-+    "PolarisPlatformCompatChild.sys.mjs",
++    "PolarisMediaOptimizerChild.sys.mjs",
      "PromptParent.sys.mjs",
      "RefreshBlockerChild.sys.mjs",
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
@@ -42,16 +43,16 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
      allFrames: true,
    },
  
-+  PolarisPlatformCompat: {
++  PolarisMediaOptimizer: {
 +    child: {
-+      esModuleURI: "resource:///actors/PolarisPlatformCompatChild.sys.mjs",
++      esModuleURI: "resource:///actors/PolarisMediaOptimizerChild.sys.mjs",
 +      events: {
 +        DOMContentLoaded: {},
 +        pageshow: {},
 +      },
 +    },
 +
-+    matches: ["https://chzzk.naver.com/*"],
++    matches: ["*://*/*"],
 +    allFrames: false,
 +  },
 +
@@ -65,7 +66,7 @@ diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/Browser
    PdfJs: "resource://pdf.js/PdfJs.sys.mjs",
    PlacesBrowserStartup:
      "moz-src:///browser/components/places/PlacesBrowserStartup.sys.mjs",
-+  PolarisPlatformCompat: "resource:///modules/PolarisPlatformCompat.sys.mjs",
++  PolarisMediaOptimizer: "resource:///modules/PolarisMediaOptimizer.sys.mjs",
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ProfileDataUpgrader:
      "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
@@ -73,7 +74,7 @@ diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/Browser
 @@ -414,8 +415,10 @@
      }
  
-+    lazy.PolarisPlatformCompat.init();
++    lazy.PolarisMediaOptimizer.init();
 +
      lazy.BrowserUtils.callModulesFromCategory({
        categoryName: "browser-before-ui-startup",
@@ -137,3 +138,62 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
 +  },
  });
  
+diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
+--- a/netwerk/protocol/http/nsHttpChannel.cpp
++++ b/netwerk/protocol/http/nsHttpChannel.cpp
+@@ -7668,6 +7668,55 @@
+ 
+   AUTO_PROFILER_FLOW_MARKER("nsHttpChannel::AsyncOpen", NETWORK,
+                             Flow::FromPointer(this));
++
++  if (mURI &&
++      Preferences::GetBool("polaris.media.hls_uri_rewrite.enabled", false)) {
++    nsAutoCString rules;
++    nsAutoCString host;
++    nsAutoCString path;
++    if (NS_SUCCEEDED(Preferences::GetCString(
++            "polaris.media.hls_uri_rewrite.rules", rules)) &&
++        !rules.IsEmpty() && NS_SUCCEEDED(mURI->GetAsciiHost(host)) &&
++        NS_SUCCEEDED(mURI->GetPathQueryRef(path)) &&
++        path.Find(".m3u8") != kNotFound) {
++      ToLowerCase(host);
++      for (const auto& rule : nsCCharSeparatedTokenizer(rules, ';').ToRange()) {
++        nsAutoCString parts[3];
++        size_t partCount = 0;
++        for (const auto& part :
++             nsCCharSeparatedTokenizer(rule, ',').ToRange()) {
++          if (partCount < 3) {
++            parts[partCount] = part;
++            parts[partCount].Trim(" \t\r\n");
++          }
++          partCount++;
++        }
++        if (partCount != 3 || parts[0].IsEmpty() || parts[1].IsEmpty() ||
++            parts[2].IsEmpty() || parts[1].Equals(parts[2])) {
++          continue;
++        }
++        ToLowerCase(parts[0]);
++        if (StringEndsWith(host, parts[0]) &&
++            path.Find(parts[1]) != kNotFound &&
++            path.Find(parts[2]) == kNotFound) {
++          nsAutoCString spec;
++          if (NS_SUCCEEDED(mURI->GetSpec(spec))) {
++            int32_t pos = spec.Find(parts[1]);
++            if (pos != kNotFound) {
++              spec.Replace(pos, parts[1].Length(), parts[2]);
++              nsCOMPtr<nsIURI> newURI;
++              if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), spec)) &&
++                  newURI) {
++                mURI = newURI;
++                mURI->GetAsciiSpec(mSpec);
++              }
++            }
++          }
++          break;
++        }
++      }
++    }
++  }
+   nsCOMPtr<nsIStreamListener> listener = aListener;
+   nsresult rv =
+       nsContentSecurityManager::doContentSecurityCheck(this, listener);

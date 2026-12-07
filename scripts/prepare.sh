@@ -76,18 +76,24 @@ if [[ -d "$L10N_KO_DIR" ]] && [[ -d "$OVERLAY_DIR/branding/polaris/locales/ko" ]
 fi
 
 echo "[1b/4] Syncing Polaris overlay sources into $MOZILLA_SRC/browser..."
+rm -f \
+  "$MOZILLA_SRC/browser/modules/PolarisPlatformCompat.sys.mjs" \
+  "$MOZILLA_SRC/browser/actors/PolarisPlatformCompatChild.sys.mjs"
+
+PRESET_PATCH="$OVERLAY_DIR/patches/0009-polaris-chzzk-preset.patch"
+preset_applied=0
+if [[ -f "$PRESET_PATCH" ]] && git -C "$MOZILLA_SRC" apply --reverse --check "$PRESET_PATCH" >/dev/null 2>&1; then
+  preset_applied=1
+fi
+
 if [[ -d "$OVERLAY_DIR/src/browser" ]]; then
   updated_src=0
   while IFS= read -r -d '' src_file; do
     rel_path="${src_file#"$OVERLAY_DIR/src/browser/"}"
-    if [[ "$rel_path" == locales/ko/* ]]; then
-      if [[ -d "$L10N_KO_DIR" ]]; then
-        ko_rel="${rel_path#locales/ko/}"
-        if copy_if_changed "$src_file" "$L10N_KO_DIR/browser/$ko_rel"; then
-          updated_src=$((updated_src + 1))
-        fi
-      fi
-    elif copy_if_changed "$src_file" "$MOZILLA_SRC/browser/$rel_path"; then
+    if [[ "$rel_path" == "locales/ko/browser/preferences/polaris.ftl" ]] && [[ "$preset_applied" -eq 1 ]]; then
+      continue
+    fi
+    if copy_if_changed "$src_file" "$MOZILLA_SRC/browser/$rel_path"; then
       updated_src=$((updated_src + 1))
     fi
   done < <(find "$OVERLAY_DIR/src/browser" -type f -print0)
@@ -132,6 +138,17 @@ if [[ -f "$SERIES_FILE" ]]; then
   done < "$SERIES_FILE"
 else
   echo "  - No patches/series file found; skipping."
+fi
+
+if [[ -d "$L10N_KO_DIR" ]] && [[ -d "$MOZILLA_SRC/browser/locales/ko" ]]; then
+  synced_ko_l10n=0
+  while IFS= read -r -d '' ko_src; do
+    ko_rel="${ko_src#"$MOZILLA_SRC/browser/locales/ko/"}"
+    if copy_if_changed "$ko_src" "$L10N_KO_DIR/browser/$ko_rel"; then
+      synced_ko_l10n=$((synced_ko_l10n + 1))
+    fi
+  done < <(find "$MOZILLA_SRC/browser/locales/ko" -type f -name 'polaris*.ftl' -print0)
+  echo "  - Synced Korean overlay FTLs to l10n-central: $synced_ko_l10n"
 fi
 
 echo ""

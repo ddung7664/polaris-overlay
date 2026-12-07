@@ -1,7 +1,7 @@
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -1076,9 +1076,5 @@
+@@ -1069,9 +1069,5 @@
  }
  
  function maybeDisplayPoliciesNotice() {

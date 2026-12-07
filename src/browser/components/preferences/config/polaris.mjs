@@ -5,18 +5,18 @@ import { Preferences } from "chrome://global/content/preferences/Preferences.mjs
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
 Preferences.addAll([
-  { id: "polaris.chzzk.direct_1080p.enabled", type: "bool" },
-  { id: "polaris.chzzk.skip_video_ads.enabled", type: "bool" },
+  { id: "polaris.media.hls_uri_rewrite.enabled", type: "bool" },
+  { id: "polaris.media.preroll_skip.enabled", type: "bool" },
 ]);
 
 Preferences.addSetting({
-  id: "polarisChzzkDirect1080p",
-  pref: "polaris.chzzk.direct_1080p.enabled",
+  id: "polarisMediaHlsUriRewrite",
+  pref: "polaris.media.hls_uri_rewrite.enabled",
 });
 
 Preferences.addSetting({
-  id: "polarisChzzkSkipVideoAds",
-  pref: "polaris.chzzk.skip_video_ads.enabled",
+  id: "polarisMediaPrerollSkip",
+  pref: "polaris.media.preroll_skip.enabled",
 });
 
 SettingGroupManager.registerGroups({
@@ -25,12 +25,12 @@ SettingGroupManager.registerGroups({
     headingLevel: 2,
     items: [
       {
-        id: "polarisChzzkDirect1080p",
-        l10nId: "polaris-chzzk-direct-1080p",
+        id: "polarisMediaHlsUriRewrite",
+        l10nId: "polaris-media-hls-uri-rewrite",
       },
       {
-        id: "polarisChzzkSkipVideoAds",
-        l10nId: "polaris-chzzk-skip-video-ads",
+        id: "polarisMediaPrerollSkip",
+        l10nId: "polaris-media-preroll-skip",
       },
     ],
   },

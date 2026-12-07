@@ -1,26 +1,53 @@
 /* Copyright (C) 2026 ArenStudio (Project Polaris)
  * SPDX-License-Identifier: GPL-3.0-or-later */
 
-const PREF_DIRECT_1080P = "polaris.chzzk.direct_1080p.enabled";
-const PREF_SKIP_VIDEO_ADS = "polaris.chzzk.skip_video_ads.enabled";
+const PREF_HLS_REWRITE_ENABLED = "polaris.media.hls_uri_rewrite.enabled";
+const PREF_HLS_REWRITE_RULES = "polaris.media.hls_uri_rewrite.rules";
+const PREF_PREROLL_SKIP_ENABLED = "polaris.media.preroll_skip.enabled";
 
 const STORAGE_KEY = "quality-text";
 const QUALITY_LIST_SELECTOR = "ul.pzp-setting-quality-pane__list-container > li";
 const QUALITY_INTRO_SELECTOR = "div.pzp-setting-intro-quality";
-const SOURCE_LABEL = "480p";
-const TARGET_LABEL = "1080p (Direct)";
 
 const AD_CONTAINER_SELECTOR = ".pzp-pc-ad-container";
 const AD_SKIP_BUTTON_SELECTORS =
   '.pzp-pc-ad-skip-button, button[class*="ad-skip"], button[class*="skip_btn"], .btn_skip';
 const AD_POLL_INTERVAL_MS = 150;
 
+function parseRewriteRules(rulesStr) {
+  if (!rulesStr || typeof rulesStr !== "string") {
+    return [];
+  }
+  const parsed = [];
+  const seenPairs = new Set();
+  for (const rawRule of rulesStr.split(";")) {
+    const parts = rawRule.split(",").map(part => part.trim());
+    if (parts.length !== 3) {
+      continue;
+    }
+    const [, searchStr, replaceStr] = parts;
+    if (!searchStr || !replaceStr || searchStr === replaceStr) {
+      continue;
+    }
+    const key = `${searchStr}\0${replaceStr}`;
+    if (!seenPairs.has(key)) {
+      seenPairs.add(key);
+      parsed.push({
+        searchStr,
+        targetLabel: `${replaceStr} (Direct)`,
+      });
+    }
+  }
+  return parsed;
+}
+
 /**
- * Content actor for chzzk.naver.com providing:
- * 1) Quality UI label sync ("480p" -> "1080p (Direct)") & "quality-text" persistence
- * 2) Pre-roll / mid-roll video ad auto-skip without network request blocking
+ * Generic content actor providing:
+ * 1) Quality UI label sync based on polaris.media.hls_uri_rewrite.rules
+ *    and "quality-text" persistence
+ * 2) Pre-roll / mid-roll HTML5 media ad auto-skip without network blocking
  */
-export class PolarisPlatformCompatChild extends JSWindowActorChild {
+export class PolarisMediaOptimizerChild extends JSWindowActorChild {
   #observer = null;
   #observedRoot = null;
   #adTimerId = null;
@@ -33,16 +60,22 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
       return;
     }
 
-    const direct1080p = Services.prefs.getBoolPref(PREF_DIRECT_1080P, false);
-    const skipAds = Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false);
-    if (!direct1080p && !skipAds) {
+    const hlsEnabled = Services.prefs.getBoolPref(
+      PREF_HLS_REWRITE_ENABLED,
+      false
+    );
+    const skipEnabled = Services.prefs.getBoolPref(
+      PREF_PREROLL_SKIP_ENABLED,
+      false
+    );
+    if (!hlsEnabled && !skipEnabled) {
       return;
     }
 
     const doc = this.document;
     const win = this.contentWindow;
     const root = doc?.body || doc?.documentElement;
-    if (!root || !win || win.location?.hostname !== "chzzk.naver.com") {
+    if (!root || !win) {
       return;
     }
 
@@ -61,9 +94,9 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
       });
     }
 
-    if (skipAds && !this.#adTimerId) {
+    if (skipEnabled && !this.#adTimerId) {
       this.#adTimerId = win.setInterval(() => {
-        if (!Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false)) {
+        if (!Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
           return;
         }
         this.#trySkipVideoAds(doc, win);
@@ -92,10 +125,10 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
   }
 
   #runTasks(doc, win) {
-    if (Services.prefs.getBoolPref(PREF_DIRECT_1080P, false)) {
+    if (Services.prefs.getBoolPref(PREF_HLS_REWRITE_ENABLED, false)) {
       this.#syncQualityLabels(doc, win);
     }
-    if (Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false)) {
+    if (Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
       this.#trySkipVideoAds(doc, win);
     }
   }
@@ -121,14 +154,25 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
   }
 
   #syncQualityLabels(doc, win) {
-    if (this.#isSyncing || !win.location?.pathname?.startsWith("/live/")) {
+    if (this.#isSyncing) {
+      return;
+    }
+
+    const listItems = [...doc.querySelectorAll(QUALITY_LIST_SELECTOR)];
+    const introEls = [...doc.querySelectorAll(QUALITY_INTRO_SELECTOR)];
+    if (!listItems.length && !introEls.length) {
+      return;
+    }
+
+    const pairs = parseRewriteRules(
+      Services.prefs.getStringPref(PREF_HLS_REWRITE_RULES, "")
+    );
+    if (!pairs.length) {
       return;
     }
 
     this.#isSyncing = true;
     try {
-      const listItems = [...doc.querySelectorAll(QUALITY_LIST_SELECTOR)];
-      const introEls = [...doc.querySelectorAll(QUALITY_INTRO_SELECTOR)];
       const NodeFilterRef = win.NodeFilter || { SHOW_TEXT: 4 };
 
       for (const el of [...listItems, ...introEls]) {
@@ -136,14 +180,16 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
         let node;
         while ((node = walker.nextNode())) {
           const text = node.nodeValue;
-          if (
-            !text ||
-            text.includes(TARGET_LABEL) ||
-            !text.includes(SOURCE_LABEL)
-          ) {
+          if (!text) {
             continue;
           }
-          node.nodeValue = text.replaceAll(SOURCE_LABEL, TARGET_LABEL);
+          for (const { searchStr, targetLabel } of pairs) {
+            if (text.includes(targetLabel) || !text.includes(searchStr)) {
+              continue;
+            }
+            node.nodeValue = text.replaceAll(searchStr, targetLabel);
+            break;
+          }
         }
       }
 
@@ -162,7 +208,8 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
         }
       }
 
-      if (listItems.length && this.#restoredPath !== win.location.pathname) {
+      const currentPath = win.location?.pathname || "";
+      if (listItems.length && this.#restoredPath !== currentPath) {
         let savedQuality = "";
         try {
           savedQuality = win.localStorage?.getItem(STORAGE_KEY) || "";
@@ -174,7 +221,7 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
             this.#getNormalizedText(item).includes(savedQuality)
           );
           if (targetItem) {
-            this.#restoredPath = win.location.pathname;
+            this.#restoredPath = currentPath;
             const isAlreadySelected =
               targetItem.getAttribute("aria-checked") === "true" ||
               targetItem.getAttribute("aria-selected") === "true" ||
@@ -184,7 +231,7 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
             }
           }
         } else {
-          this.#restoredPath = win.location.pathname;
+          this.#restoredPath = currentPath;
         }
       }
     } catch {} finally {

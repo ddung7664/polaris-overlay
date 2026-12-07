@@ -1,0 +1,32 @@
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4125,6 +4125,6 @@
+ #endif
+ 
+ // Polaris Media Optimizer (generic defaults, off by default)
+-pref("polaris.media.hls_uri_rewrite.enabled", false);
+-pref("polaris.media.hls_uri_rewrite.rules", "");
+-pref("polaris.media.preroll_skip.enabled", false);
++pref("polaris.media.hls_uri_rewrite.enabled", true);
++pref("polaris.media.hls_uri_rewrite.rules", ".navercdn.com,480p,1080p;.pstatic.net,480p,1080p;.akamaized.net,480p,1080p");
++pref("polaris.media.preroll_skip.enabled", true);
+diff --git a/browser/locales/ko/browser/preferences/polaris.ftl b/browser/locales/ko/browser/preferences/polaris.ftl
+--- a/browser/locales/ko/browser/preferences/polaris.ftl
++++ b/browser/locales/ko/browser/preferences/polaris.ftl
+@@ -10,10 +10,10 @@
+ polaris-compat-group =
+-    .label = 미디어 및 스트리밍 최적화
++    .label = 치지직(CHZZK) 편의 및 스트리밍 최적화
+ 
+ polaris-media-hls-uri-rewrite =
+-    .label = HLS 매니페스트 경로 사용자 정의 치환
+-    .description = 설정된 규칙(polaris.media.hls_uri_rewrite.rules)에 따라 HLS 매니페스트 URI를 투명하게 치환하고 화질 표시를 동기화합니다.
++    .label = 치지직(CHZZK) 1080p 고화질 스트림 직접 연결
++    .description = C++ 네트워크 채널에서 HLS 480p 매니페스트 URI를 1080p로 투명하게 치환하고 화질 라벨을 동기화합니다.
+ 
+ polaris-media-preroll-skip =
+-    .label = HTML5 미디어 프리롤·미드롤 자동 스킵
+-    .description = 네트워크 차단 없이 플레이어 내 프리롤 및 미드롤 영상 광고를 감지하여 즉시 건너뜁니다.
++    .label = 치지직(CHZZK) 시작 전·중간 영상 광고 자동 스킵
++    .description = 네트워크 차단 없이 플레이어 내 영상 광고 재생만 감지하여 즉시 종료하고 스킵 버튼을 자동으로 누릅니다.
