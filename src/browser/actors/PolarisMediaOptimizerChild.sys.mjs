@@ -13,13 +13,27 @@ const SETTING_TOGGLE_SELECTOR =
   "button.pzp-setting-button[command='SettingCommands.Toggle'], button.pzp-setting-button";
 const MAIN_VIDEO_SELECTOR = "video.webplayer-internal-video";
 
-const AD_CONTAINER_SELECTOR = ".pzp-pc-ad-container";
-const AD_SKIP_BUTTON_SELECTORS =
-  '.pzp-pc-ad-skip-button, button[class*="ad-skip"], button[class*="skip_btn"], .btn_skip';
-const IFRAME_SKIP_BUTTON_SELECTORS = `${AD_SKIP_BUTTON_SELECTORS}, button[class*="skip"]`;
+const AD_CONTAINER_SELECTORS =
+  '[class*="ad_container"], [class*="ad-container"], [data-ad], .pzp-pc-ad-container';
+const AD_CONTAINER_OR_SKIP_SELECTORS = `${AD_CONTAINER_SELECTORS}, [class*="skip"]`;
+const AD_SKIP_CLASS_SELECTORS =
+  '.pzp-pc-ad-skip-button, button[class*="ad-skip"], button[class*="skip_btn"], .btn_skip, button[class*="skip"], [role="button"][class*="skip"], div[class*="skip"], span[class*="skip"]';
 const AD_POLL_INTERVAL_MS = 150;
+const MUTATION_THROTTLE_MS = 100;
 const MENU_STEP_DELAY_MS = 80;
 const MAX_RESTORE_ATTEMPTS = 10;
+
+function normalizeQualityText(text) {
+  const normalized = (text || "").trim().replace(/\s+/g, " ");
+  if (!normalized) {
+    return "";
+  }
+  const resMatch = normalized.match(/\b(\d{3,4}p)\b/i);
+  if (resMatch) {
+    return resMatch[1].toLowerCase();
+  }
+  return normalized.replace(/\bDirect\b/gi, "").trim().replace(/\s+/g, " ");
+}
 
 function parseRewriteRules(rulesStr) {
   if (!rulesStr || typeof rulesStr !== "string") {
@@ -39,7 +53,11 @@ function parseRewriteRules(rulesStr) {
     const key = `${searchStr}\0${replaceStr}`;
     if (!seenPairs.has(key)) {
       seenPairs.add(key);
-      parsed.push({ searchStr, replaceStr });
+      parsed.push({
+        searchStr,
+        replaceStr,
+        normalizedReplace: normalizeQualityText(replaceStr),
+      });
     }
   }
   return parsed;
@@ -64,19 +82,24 @@ function matchesAdIframeHost(hostname, hostsPref) {
 
 /**
  * Generic content actor providing:
- * 1) Quality UI label sync, "Direct" badge marking, and readyState-gated
- *    auto-restore + "quality-text" persistence based on
- *    polaris.media.hls_uri_rewrite.rules (top frame)
- * 2) Pre-roll / mid-roll HTML5 media ad auto-skip across top frames and
- *    configured ad_iframe_hosts iframes without network blocking
+ * 1) Quality UI label sync, "Direct" badge marking, and one-time
+ *    readyState-gated auto-restore + normalized "quality-text" persistence
+ *    in top frames
+ * 2) All-frame pre-roll / mid-roll HTML5 media ad auto-skip using capture
+ *    play/loadedmetadata listeners, MutationObserver, and polling without
+ *    network blocking
  */
 export class PolarisMediaOptimizerChild extends JSWindowActorChild {
   #observer = null;
   #observedRoot = null;
   #adTimerId = null;
+  #mutationTimerId = null;
+  #mediaListenersAttached = false;
+  #onMediaEvent = null;
   #boundItems = new WeakSet();
   #boundVideos = new WeakSet();
-  #restoredPath = null;
+  #restoredUrl = null;
+  #hasRestoredQuality = false;
   #restoreAttempts = 0;
   #isSyncing = false;
   #isAutoRestoring = false;
@@ -106,26 +129,24 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
     }
 
     const isTopFrame = this.#isTopWindow(win);
-    if (!isTopFrame) {
-      if (!skipEnabled) {
-        return;
-      }
-      const adIframeHosts = Services.prefs.getStringPref(
-        PREF_AD_IFRAME_HOSTS,
-        ""
-      );
-      if (!matchesAdIframeHost(win.location?.hostname || "", adIframeHosts)) {
-        return;
-      }
+    if (!isTopFrame && !skipEnabled) {
+      return;
     }
 
-    this.#runTasks(doc, win, isTopFrame);
+    const isAdIframeHost =
+      !isTopFrame &&
+      matchesAdIframeHost(
+        win.location?.hostname || "",
+        Services.prefs.getStringPref(PREF_AD_IFRAME_HOSTS, "")
+      );
+
+    this.#runTasks(doc, win, isTopFrame, isAdIframeHost);
 
     if (!this.#observer || this.#observedRoot !== root) {
       this.#disconnectObserver();
       this.#observedRoot = root;
       this.#observer = new win.MutationObserver(() => {
-        this.#runTasks(doc, win, isTopFrame);
+        this.#scheduleTasks(doc, win, isTopFrame, isAdIframeHost);
       });
       this.#observer.observe(root, {
         childList: true,
@@ -134,23 +155,65 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
       });
     }
 
-    if (skipEnabled && !this.#adTimerId) {
-      this.#adTimerId = win.setInterval(() => {
-        if (!Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
-          return;
-        }
-        this.#trySkipVideoAds(doc, win, isTopFrame);
-      }, AD_POLL_INTERVAL_MS);
+    if (skipEnabled) {
+      if (!this.#mediaListenersAttached) {
+        this.#mediaListenersAttached = true;
+        this.#onMediaEvent = mediaEvent => {
+          if (!Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
+            return;
+          }
+          this.#handleCapturedMediaEvent(
+            mediaEvent,
+            doc,
+            win,
+            isTopFrame,
+            isAdIframeHost
+          );
+        };
+        win.addEventListener("play", this.#onMediaEvent, true);
+        win.addEventListener("loadedmetadata", this.#onMediaEvent, true);
+      }
+
+      if (!this.#adTimerId) {
+        this.#adTimerId = win.setInterval(() => {
+          if (!Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
+            return;
+          }
+          this.#trySkipVideoAds(doc, win, isTopFrame, isAdIframeHost);
+        }, AD_POLL_INTERVAL_MS);
+      }
     }
   }
 
   didDestroy() {
     this.#disconnectObserver();
+    if (this.#mutationTimerId) {
+      try {
+        this.contentWindow?.clearTimeout(this.#mutationTimerId);
+      } catch {}
+      this.#mutationTimerId = null;
+    }
     if (this.#adTimerId) {
       try {
         this.contentWindow?.clearInterval(this.#adTimerId);
       } catch {}
       this.#adTimerId = null;
+    }
+    if (this.#mediaListenersAttached && this.#onMediaEvent) {
+      try {
+        this.contentWindow?.removeEventListener(
+          "play",
+          this.#onMediaEvent,
+          true
+        );
+        this.contentWindow?.removeEventListener(
+          "loadedmetadata",
+          this.#onMediaEvent,
+          true
+        );
+      } catch {}
+      this.#mediaListenersAttached = false;
+      this.#onMediaEvent = null;
     }
   }
 
@@ -172,7 +235,17 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
     }
   }
 
-  #runTasks(doc, win, isTopFrame) {
+  #scheduleTasks(doc, win, isTopFrame, isAdIframeHost) {
+    if (this.#mutationTimerId) {
+      return;
+    }
+    this.#mutationTimerId = win.setTimeout(() => {
+      this.#mutationTimerId = null;
+      this.#runTasks(doc, win, isTopFrame, isAdIframeHost);
+    }, MUTATION_THROTTLE_MS);
+  }
+
+  #runTasks(doc, win, isTopFrame, isAdIframeHost) {
     if (
       isTopFrame &&
       Services.prefs.getBoolPref(PREF_HLS_REWRITE_ENABLED, false)
@@ -180,28 +253,24 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
       this.#syncQualityUI(doc, win);
     }
     if (Services.prefs.getBoolPref(PREF_PREROLL_SKIP_ENABLED, false)) {
-      this.#trySkipVideoAds(doc, win, isTopFrame);
+      this.#trySkipVideoAds(doc, win, isTopFrame, isAdIframeHost);
     }
-  }
-
-  #getNormalizedText(el) {
-    return (el?.textContent || "").trim().replace(/\s+/g, " ");
   }
 
   #getCleanQualityLabel(item) {
     if (item?.dataset?.polarisQuality) {
-      return item.dataset.polarisQuality;
+      return normalizeQualityText(item.dataset.polarisQuality);
     }
     const clone = item?.cloneNode?.(true);
     if (!clone) {
-      return this.#getNormalizedText(item);
+      return normalizeQualityText(item?.textContent || "");
     }
     for (const badge of clone.querySelectorAll(
       ".polaris-quality-badge, .pzp-ui-setting-quality-item__prefix, .pzp-ui-setting-quality-item__badge, em"
     )) {
       badge.remove();
     }
-    return this.#getNormalizedText(clone).replace(/\bDirect\b/gi, "").trim();
+    return normalizeQualityText(clone.textContent);
   }
 
   #isElementVisible(el, win) {
@@ -231,7 +300,7 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
 
     for (const item of listItems) {
       if (item.dataset.polarisRewritten !== "1") {
-        let matchedReplace = "";
+        let matchedQuality = "";
         const walker = doc.createTreeWalker(item, NodeFilterRef.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode())) {
@@ -239,17 +308,17 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
           if (!text) {
             continue;
           }
-          for (const { searchStr, replaceStr } of pairs) {
+          for (const { searchStr, replaceStr, normalizedReplace } of pairs) {
             if (!text.includes(searchStr)) {
               continue;
             }
             node.nodeValue = text.replaceAll(searchStr, replaceStr);
-            matchedReplace = replaceStr;
+            matchedQuality = normalizedReplace || normalizeQualityText(replaceStr);
             break;
           }
         }
 
-        if (matchedReplace) {
+        if (matchedQuality) {
           const existingBadge = item.querySelector(
             ".pzp-ui-setting-quality-item__prefix, .pzp-ui-setting-quality-item__badge, em, .polaris-quality-badge"
           );
@@ -264,7 +333,7 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
             item.appendChild(badge);
           }
           item.dataset.polarisRewritten = "1";
-          item.dataset.polarisQuality = matchedReplace;
+          item.dataset.polarisQuality = matchedQuality;
         }
       }
 
@@ -311,31 +380,30 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
   }
 
   #findTargetQualityItem(listItems, savedQuality, pairs) {
-    const primaryReplace = pairs[0]?.replaceStr || "";
+    const normalizedSaved = normalizeQualityText(savedQuality);
+    const primaryQuality =
+      pairs[0]?.normalizedReplace || normalizeQualityText(pairs[0]?.replaceStr);
+
     const rewrittenMatches = listItems.filter(
-      item =>
-        item.dataset.polarisRewritten === "1" &&
-        (!savedQuality ||
-          item.dataset.polarisQuality === savedQuality ||
-          savedQuality === primaryReplace)
+      item => item.dataset.polarisRewritten === "1"
     );
     if (
       rewrittenMatches.length &&
-      (!savedQuality || savedQuality === primaryReplace)
+      (!normalizedSaved || normalizedSaved === primaryQuality)
     ) {
       return rewrittenMatches[0];
     }
 
-    if (savedQuality) {
+    if (normalizedSaved) {
       const exactMatch = listItems.find(
-        item => this.#getCleanQualityLabel(item) === savedQuality
+        item => this.#getCleanQualityLabel(item) === normalizedSaved
       );
       if (exactMatch) {
         return exactMatch;
       }
       return (
         listItems.find(item =>
-          this.#getNormalizedText(item).includes(savedQuality)
+          this.#getCleanQualityLabel(item).includes(normalizedSaved)
         ) || null
       );
     }
@@ -381,20 +449,27 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
     }
 
     const currentPath = win.location?.pathname || "";
-    if (this.#restoredPath !== null && this.#restoredPath !== currentPath) {
-      this.#restoredPath = null;
+    if (this.#restoredUrl !== currentPath) {
+      this.#restoredUrl = currentPath;
+      this.#hasRestoredQuality = false;
       this.#restoreAttempts = 0;
+    }
+
+    const hasQualityNodes = Boolean(
+      doc.querySelector(QUALITY_LIST_SELECTOR) ||
+        doc.querySelector(QUALITY_INTRO_SELECTOR)
+    );
+    if (this.#hasRestoredQuality && !hasQualityNodes) {
+      return;
     }
 
     this.#isSyncing = true;
     try {
-      const { listItems, introEls } = this.#rewriteQualityNodes(
-        doc,
-        win,
-        pairs
-      );
+      const { listItems, introEls } = hasQualityNodes
+        ? this.#rewriteQualityNodes(doc, win, pairs)
+        : { listItems: [], introEls: [] };
 
-      if (this.#restoredPath === currentPath || this.#isAutoRestoring) {
+      if (this.#hasRestoredQuality || this.#isAutoRestoring) {
         return;
       }
 
@@ -409,7 +484,7 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
           mainVideo.addEventListener(
             "canplay",
             () => {
-              this.#runTasks(doc, win, true);
+              this.#runTasks(doc, win, true, false);
             },
             { once: true }
           );
@@ -417,11 +492,14 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
         return;
       }
 
-      let savedQuality = "";
+      let rawSaved = "";
       try {
-        savedQuality = win.localStorage?.getItem(STORAGE_KEY) || "";
+        rawSaved = win.localStorage?.getItem(STORAGE_KEY) || "";
       } catch {}
-      const desiredQuality = savedQuality || pairs[0].replaceStr;
+      const desiredQuality =
+        normalizeQualityText(rawSaved) ||
+        pairs[0]?.normalizedReplace ||
+        normalizeQualityText(pairs[0]?.replaceStr);
 
       if (listItems.length) {
         const targetItem = this.#findTargetQualityItem(
@@ -432,7 +510,7 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
         if (targetItem) {
           this.#isAutoRestoring = true;
           try {
-            this.#restoredPath = currentPath;
+            this.#hasRestoredQuality = true;
             this.#selectQualityItem(doc, win, targetItem, null);
           } finally {
             this.#isAutoRestoring = false;
@@ -446,13 +524,13 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
       if (!toggleBtn && !introEl) {
         this.#restoreAttempts++;
         if (this.#restoreAttempts >= MAX_RESTORE_ATTEMPTS) {
-          this.#restoredPath = currentPath;
+          this.#hasRestoredQuality = true;
         }
         return;
       }
 
       this.#isAutoRestoring = true;
-      this.#restoredPath = currentPath;
+      this.#hasRestoredQuality = true;
 
       const openQualityPane = () => {
         try {
@@ -499,6 +577,71 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
     }
   }
 
+  #hasVisibleAdDom(doc, win, rootScope) {
+    const scope = rootScope || doc;
+    for (const el of scope.querySelectorAll(AD_CONTAINER_OR_SKIP_SELECTORS)) {
+      if (el.tagName !== "A" && this.#isElementVisible(el, win)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  #hasNearbyAdContainer(video, doc, win) {
+    const ancestorAd = video.closest(AD_CONTAINER_SELECTORS);
+    if (ancestorAd && this.#isElementVisible(ancestorAd, win)) {
+      return true;
+    }
+    const parent = video.parentElement;
+    const siblingScope = parent?.parentElement || parent;
+    if (siblingScope) {
+      return this.#hasVisibleAdDom(doc, win, siblingScope);
+    }
+    return false;
+  }
+
+  #isAdVideo(video, doc, win, isTopFrame, isAdIframeHost, docAdContainerVisible) {
+    if (!video || video.tagName !== "VIDEO") {
+      return false;
+    }
+    const src = video.currentSrc || video.src || "";
+    const isMainPlayerStream =
+      video.matches(MAIN_VIDEO_SELECTOR) && src.startsWith("blob:");
+
+    if (!isTopFrame) {
+      if (isAdIframeHost) {
+        return true;
+      }
+      if (
+        !isMainPlayerStream ||
+        docAdContainerVisible ||
+        this.#hasNearbyAdContainer(video, doc, win)
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    const nearbyAdDom =
+      docAdContainerVisible || this.#hasNearbyAdContainer(video, doc, win);
+    if (isMainPlayerStream && !nearbyAdDom) {
+      return false;
+    }
+    if (src && !src.startsWith("blob:")) {
+      return true;
+    }
+    return nearbyAdDom;
+  }
+
+  #hasVisibleStrictAdContainer(doc, win) {
+    for (const el of doc.querySelectorAll(AD_CONTAINER_SELECTORS)) {
+      if (this.#isElementVisible(el, win)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   #forceSkipVideo(video) {
     try {
       if (!video.muted) {
@@ -523,62 +666,71 @@ export class PolarisMediaOptimizerChild extends JSWindowActorChild {
     } catch {}
   }
 
-  #trySkipVideoAds(doc, win, isTopFrame) {
+  #clickSkipButtons(doc, win) {
+    const clicked = new Set();
+    for (const btn of doc.querySelectorAll(AD_SKIP_CLASS_SELECTORS)) {
+      if (!btn.disabled && this.#isElementVisible(btn, win)) {
+        clicked.add(btn);
+        btn.click();
+      }
+    }
+    for (const btn of doc.querySelectorAll("button")) {
+      if (clicked.has(btn) || btn.disabled || !this.#isElementVisible(btn, win)) {
+        continue;
+      }
+      const text = (btn.textContent || "").trim();
+      if (/skip/i.test(text) || text.includes("건너뛰기")) {
+        btn.click();
+      }
+    }
+  }
+
+  #handleCapturedMediaEvent(event, doc, win, isTopFrame, isAdIframeHost) {
     try {
-      if (!isTopFrame) {
-        for (const video of doc.querySelectorAll("video")) {
+      const target = event?.target;
+      if (!target || target.tagName !== "VIDEO") {
+        return;
+      }
+      const docAdContainerVisible = this.#hasVisibleStrictAdContainer(doc, win);
+      if (
+        this.#isAdVideo(
+          target,
+          doc,
+          win,
+          isTopFrame,
+          isAdIframeHost,
+          docAdContainerVisible
+        )
+      ) {
+        this.#forceSkipVideo(target);
+        this.#clickSkipButtons(doc, win);
+      }
+    } catch {}
+  }
+
+  #trySkipVideoAds(doc, win, isTopFrame, isAdIframeHost) {
+    try {
+      const docAdContainerVisible = this.#hasVisibleStrictAdContainer(doc, win);
+      let foundAd = docAdContainerVisible;
+
+      for (const video of doc.querySelectorAll("video")) {
+        if (
+          this.#isAdVideo(
+            video,
+            doc,
+            win,
+            isTopFrame,
+            isAdIframeHost,
+            docAdContainerVisible
+          )
+        ) {
+          foundAd = true;
           this.#forceSkipVideo(video);
         }
-        for (const btn of doc.querySelectorAll(IFRAME_SKIP_BUTTON_SELECTORS)) {
-          if (!btn.disabled && this.#isElementVisible(btn, win)) {
-            btn.click();
-          }
-        }
-        return;
       }
 
-      const adContainer = doc.querySelector(AD_CONTAINER_SELECTOR);
-      const isAdContainerActive = this.#isElementVisible(adContainer, win);
-
-      const adVideos = new Set();
-      if (adContainer && isAdContainerActive) {
-        for (const video of adContainer.querySelectorAll("video")) {
-          adVideos.add(video);
-        }
-      }
-
-      // Inspect standalone ad videos while strictly protecting the main blob stream.
-      for (const video of doc.querySelectorAll("video")) {
-        const src = video.currentSrc || video.src || "";
-        const isMainBlobStream =
-          video.matches(MAIN_VIDEO_SELECTOR) && src.startsWith("blob:");
-
-        if (isMainBlobStream && !isAdContainerActive) {
-          continue;
-        }
-
-        if (
-          isAdContainerActive ||
-          (!isMainBlobStream &&
-            !src.startsWith("blob:") &&
-            video.closest('[class*="ad"]'))
-        ) {
-          adVideos.add(video);
-        }
-      }
-
-      if (!isAdContainerActive && adVideos.size === 0) {
-        return;
-      }
-
-      for (const video of adVideos) {
-        this.#forceSkipVideo(video);
-      }
-
-      for (const btn of doc.querySelectorAll(AD_SKIP_BUTTON_SELECTORS)) {
-        if (!btn.disabled && this.#isElementVisible(btn, win)) {
-          btn.click();
-        }
+      if (foundAd || !isTopFrame) {
+        this.#clickSkipButtons(doc, win);
       }
     } catch {}
   }

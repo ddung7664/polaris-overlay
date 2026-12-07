@@ -142,12 +142,12 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
 diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
 --- a/netwerk/protocol/http/nsHttpChannel.cpp
 +++ b/netwerk/protocol/http/nsHttpChannel.cpp
-@@ -7684,7 +7684,64 @@
+@@ -7684,7 +7684,65 @@
             mLoadInfo->GetLoadingPrincipal() &&
             mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
        "security flags in loadInfo but doContentSecurityCheck() not called");
  
-+  if (mURI && mLoadInfo &&
++  if (mURI && mLoadInfo && !mAPIRedirectTo &&
 +      Preferences::GetBool("polaris.media.hls_uri_rewrite.enabled", false)) {
 +    nsAutoCString rules;
 +    nsAutoCString host;
@@ -178,7 +178,8 @@ diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsH
 +            path.Find(parts[1]) != kNotFound &&
 +            path.Find(parts[2]) == kNotFound) {
 +          nsAutoCString spec;
-+          if (NS_SUCCEEDED(mURI->GetSpec(spec))) {
++          if (NS_SUCCEEDED(mURI->GetSpec(spec)) &&
++              spec.Find(parts[2]) == kNotFound) {
 +            int32_t pos = spec.Find(parts[1]);
 +            if (pos != kNotFound) {
 +              spec.Replace(pos, parts[1].Length(), parts[2]);
