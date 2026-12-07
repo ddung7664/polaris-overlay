@@ -1,7 +1,7 @@
 diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 --- a/modules/libpref/init/all.js
 +++ b/modules/libpref/init/all.js
-@@ -4120,6 +4120,11 @@
+@@ -4120,6 +4120,9 @@
  pref("general.smoothScroll", true, sticky);
  
  // Trigger FOG's Artifact Build support on artifact builds.
@@ -9,10 +9,8 @@ diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
    pref("telemetry.fog.artifact_build", true);
  #endif
 +
-+// Polaris web compatibility & streaming platform override
++// Polaris streaming HLS compatibility mode
 +pref("polaris.compat.platform_override.enabled", false);
-+pref("polaris.compat.platform_override.target_domains", "chzzk.naver.com,apis.naver.com");
-+pref("polaris.compat.platform_override.profile", "linux_x86_64");
 diff --git a/browser/modules/moz.build b/browser/modules/moz.build
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
@@ -38,7 +36,7 @@ diff --git a/browser/actors/moz.build b/browser/actors/moz.build
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -699,7 +699,20 @@
+@@ -699,7 +699,21 @@
      messageManagerGroups: ["browsers"],
      allFrames: true,
    },
@@ -47,12 +45,13 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
 +    child: {
 +      esModuleURI: "resource:///actors/PolarisPlatformCompatChild.sys.mjs",
 +      events: {
-+        DOMDocElementInserted: { capture: true },
++        DOMContentLoaded: {},
++        pageshow: {},
 +      },
 +    },
 +
-+    matches: ["http://*/*", "https://*/*"],
-+    allFrames: true,
++    matches: ["https://chzzk.naver.com/*"],
++    allFrames: false,
 +    enablePreference: "polaris.compat.platform_override.enabled",
 +  },
 +

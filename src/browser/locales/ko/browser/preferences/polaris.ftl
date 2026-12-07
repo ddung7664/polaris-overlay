@@ -12,4 +12,4 @@ polaris-compat-group =
 
 polaris-compat-platform-override =
     .label = 스트리밍 웹 호환성 모드 (비Windows 플랫폼 프로필 사용)
-    .description = 지정된 스트리밍 도메인(기본: chzzk.naver.com, apis.naver.com)에 대해 Linux/macOS 표준 HTML5 프로필을 사용합니다.
+    .description = 480p HLS 매니페스트(.m3u8) 요청을 1080p로 전환하고 라이브 플레이어 화질 표시 라벨을 동기화합니다.

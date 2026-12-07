@@ -1,28 +1,23 @@
 /* Copyright (C) 2026 ArenStudio (Project Polaris)
  * SPDX-License-Identifier: GPL-3.0-or-later */
 
-import {
-  getPlatformProfile,
-  matchesTargetRequest,
-  parseTargetDomains,
-} from "resource:///modules/PolarisPlatformCompat.sys.mjs";
-
 const PREF_ENABLED = "polaris.compat.platform_override.enabled";
-const PREF_TARGET_DOMAINS = "polaris.compat.platform_override.target_domains";
-const PREF_PROFILE = "polaris.compat.platform_override.profile";
+const QUALITY_LIST_SELECTOR = "ul.pzp-setting-quality-pane__list-container > li";
+const QUALITY_INTRO_SELECTOR = "div.pzp-setting-intro-quality";
+const SOURCE_LABEL = "480p";
+const TARGET_LABEL = "1080p (Direct)";
 
 /**
- * Synchronizes DOM navigator.platform, navigator.userAgent, and navigator.oscpu
- * with the active non-Windows platform override profile on matching domains.
+ * Synchronizes player quality UI labels ("480p" -> "1080p (Direct)") on
+ * chzzk.naver.com/live/ pages when streaming compatibility mode is enabled.
  */
 export class PolarisPlatformCompatChild extends JSWindowActorChild {
-  #appliedWindows = new WeakSet();
+  #observer = null;
+  #observedRoot = null;
+  #isSyncing = false;
 
   handleEvent(event) {
-    if (
-      event.type !== "DOMWindowCreated" &&
-      event.type !== "DOMDocElementInserted"
-    ) {
+    if (event.type !== "DOMContentLoaded" && event.type !== "pageshow") {
       return;
     }
 
@@ -30,52 +25,83 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
       return;
     }
 
-    const win = this.contentWindow;
-    if (!win || this.#appliedWindows.has(win)) {
+    const doc = this.document;
+    const root = doc?.body || doc?.documentElement;
+    if (!root) {
       return;
     }
 
-    let hostname;
-    let pathname = "";
+    this.#syncQualityLabels(doc);
+
+    if (this.#observer && this.#observedRoot === root) {
+      return;
+    }
+
+    this.#disconnectObserver();
+    this.#observedRoot = root;
+    this.#observer = new doc.defaultView.MutationObserver(() => {
+      this.#syncQualityLabels(doc);
+    });
+    this.#observer.observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  }
+
+  didDestroy() {
+    this.#disconnectObserver();
+  }
+
+  #disconnectObserver() {
+    if (this.#observer) {
+      try {
+        this.#observer.disconnect();
+      } catch {}
+      this.#observer = null;
+      this.#observedRoot = null;
+    }
+  }
+
+  #syncQualityLabels(doc) {
+    if (this.#isSyncing) {
+      return;
+    }
+
+    const loc = this.contentWindow?.location;
+    if (
+      !loc ||
+      loc.hostname !== "chzzk.naver.com" ||
+      !loc.pathname.startsWith("/live/")
+    ) {
+      return;
+    }
+
+    this.#isSyncing = true;
     try {
-      hostname = win.location?.hostname;
-      pathname = win.location?.pathname || "";
-    } catch {
-      return;
-    }
+      const elements = [
+        ...doc.querySelectorAll(QUALITY_LIST_SELECTOR),
+        ...doc.querySelectorAll(QUALITY_INTRO_SELECTOR),
+      ];
+      const NodeFilterRef = doc.defaultView?.NodeFilter || { SHOW_TEXT: 4 };
 
-    const domains = parseTargetDomains(
-      Services.prefs.getStringPref(PREF_TARGET_DOMAINS, "chzzk.naver.com,apis.naver.com")
-    );
-    if (!matchesTargetRequest(hostname, pathname, domains)) {
-      return;
-    }
-
-    const profile = getPlatformProfile(
-      Services.prefs.getStringPref(PREF_PROFILE, "linux_x86_64")
-    );
-
-    try {
-      const rawWin = win.wrappedJSObject;
-      const navProto = rawWin?.Navigator?.prototype;
-      if (!navProto) {
-        return;
+      for (const el of elements) {
+        const walker = doc.createTreeWalker(el, NodeFilterRef.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const text = node.nodeValue;
+          if (
+            !text ||
+            text.includes(TARGET_LABEL) ||
+            !text.includes(SOURCE_LABEL)
+          ) {
+            continue;
+          }
+          node.nodeValue = text.replaceAll(SOURCE_LABEL, TARGET_LABEL);
+        }
       }
-
-      for (const [prop, value] of [
-        ["platform", profile.platform],
-        ["userAgent", profile.userAgent],
-        ["oscpu", profile.oscpu],
-      ]) {
-        const getter = Cu.exportFunction(() => value, rawWin);
-        Object.defineProperty(navProto, prop, {
-          get: getter,
-          configurable: true,
-          enumerable: true,
-        });
-      }
-
-      this.#appliedWindows.add(win);
-    } catch {}
+    } catch {} finally {
+      this.#isSyncing = false;
+    }
   }
 }

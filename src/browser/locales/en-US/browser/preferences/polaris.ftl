@@ -12,4 +12,4 @@ polaris-compat-group =
 
 polaris-compat-platform-override =
     .label = Streaming web compatibility mode (use non-Windows platform profile)
-    .description = Applies a standard Linux/macOS HTML5 profile for configured streaming domains (default: chzzk.naver.com, apis.naver.com).
+    .description = Redirects 480p HLS manifest (.m3u8) streams to 1080p and synchronizes player quality UI labels on live pages.
