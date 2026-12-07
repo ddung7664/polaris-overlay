@@ -1,12 +1,13 @@
 /* Copyright (C) 2026 ArenStudio (Project Polaris)
  * SPDX-License-Identifier: GPL-3.0-or-later */
 
-const PREF_ENABLED = "polaris.compat.platform_override.enabled";
+const PREF_ENABLED = "polaris.chzzk.direct_1080p.enabled";
+const ALLOWED_HOST_SUFFIXES = [".navercdn.com", ".pstatic.net", ".akamaized.net"];
 const HLS_480P_PATTERN = /^(.*)480p(.*\.m3u8.*)$/;
 
 /**
- * Redirects matching 480p HLS manifest requests to 1080p when Polaris
- * streaming compatibility mode is enabled.
+ * Redirects matching 480p HLS manifest XHR requests on approved CDN hosts
+ * to 1080p when polaris.chzzk.direct_1080p.enabled is true.
  */
 export const PolarisPlatformCompat = {
   _initialized: false,
@@ -67,23 +68,30 @@ export const PolarisPlatformCompat = {
       return;
     }
 
-    let spec;
     try {
-      spec = channel.URI?.spec;
-    } catch {
-      return;
-    }
+      if (
+        channel.loadInfo?.externalContentPolicyType !==
+        Ci.nsIContentPolicy.TYPE_XMLHTTPREQUEST
+      ) {
+        return;
+      }
 
-    if (!spec || spec.includes("1080p")) {
-      return;
-    }
+      const uri = channel.URI;
+      const host = (uri?.asciiHost || "").toLowerCase();
+      if (!ALLOWED_HOST_SUFFIXES.some(suffix => host.endsWith(suffix))) {
+        return;
+      }
 
-    const match = HLS_480P_PATTERN.exec(spec);
-    if (!match) {
-      return;
-    }
+      const spec = uri?.spec;
+      if (!spec || spec.includes("1080p")) {
+        return;
+      }
 
-    try {
+      const match = HLS_480P_PATTERN.exec(spec);
+      if (!match) {
+        return;
+      }
+
       const targetSpec = `${match[1]}1080p${match[2]}`;
       const targetURI = Services.io.newURI(targetSpec);
       channel.redirectTo(targetURI);

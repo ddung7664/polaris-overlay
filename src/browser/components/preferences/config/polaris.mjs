@@ -5,12 +5,12 @@ import { Preferences } from "chrome://global/content/preferences/Preferences.mjs
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
 Preferences.addAll([
-  { id: "polaris.compat.platform_override.enabled", type: "bool" },
+  { id: "polaris.chzzk.direct_1080p.enabled", type: "bool" },
 ]);
 
 Preferences.addSetting({
   id: "polarisPlatformOverrideEnabled",
-  pref: "polaris.compat.platform_override.enabled",
+  pref: "polaris.chzzk.direct_1080p.enabled",
 });
 
 SettingGroupManager.registerGroups({
