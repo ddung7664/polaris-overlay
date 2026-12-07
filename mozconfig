@@ -12,7 +12,7 @@ ac_add_options --with-app-name=polaris
 ac_add_options --with-app-basename=Polaris
 
 # MPL 2.0 소스 저장소 메타데이터 (about:buildconfig 자동 표기용)
-export MOZ_SOURCE_REPO="https://github.com/arenstudio/polaris-overlay"
+export MOZ_SOURCE_REPO="https://github.com/ddung7664/polaris-overlay"
 export MOZ_SOURCE_CHANGESET="$(git -C /e/polaris-build/polaris-overlay rev-parse HEAD)"
 
 # 텔레메트리 및 불필요한 Mozilla 백그라운드 서비스 제거
