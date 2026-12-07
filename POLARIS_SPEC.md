@@ -7,12 +7,12 @@
 * **타깃 OS:** Windows 10/11 (x86_64)
 * **기반 엔진:** Mozilla Gecko (`Firefox ESR` 업스트림 풀 소스 포크)
 * **라이선스 및 저작권 정책:**
-  * 프로젝트 전체 배포 라이선스: **MPL 2.0 (Mozilla Public License 2.0)** 통일
-  * 기존 Gecko 엔진 파일의 원 저작권(Mozilla) 및 고지(`about:license`, `NOTICE`) 유지
+  * **프로젝트 전체 배포(Larger Work) 및 Polaris 자체 제작 코드(모듈·스크립트·WebExtension):** **GNU GPL v3.0 (`GPL-3.0-or-later`, `LICENSE`)** 적용 (MPL 2.0 제3.3조 Secondary License 호환 조항을 통해 타인의 클로즈드 소스 결합·재배포 차단)
+  * **기존 Gecko 엔진 파일 및 Mozilla 파생 오버레이(`branding/polaris/` 등):** 원 라이선스인 **MPL 2.0 (`LICENSE-MPL-2.0`)** 및 원 저작권 고지(`about:license`, `NOTICE`) 그대로 유지
   * 상표권 분리: `Firefox` 이름과 로고를 완전히 제거하고 `Polaris` 자체 브랜딩으로 대체
   * **하이브리드 소스 공개 정책 (Internal Dev / Public Release):**
     * **개발 빌드 (비공개):** 개인 홈랩 Git 서버(`git.arenstudio.net`, Rocky 10.3 컴퓨트 + Xpenology NFS v4.1 백엔드)에서만 관리하며 소스 공개 의무 없음
-    * **배포 빌드 (외부 릴리즈):** 인스톨러(`polaris-*.installer.exe`) 외부 배포 시, 해당 릴리즈 태그의 `polaris-overlay` 소스를 외부 GitHub 퍼블릭 저장소에 동시 공개하여 MPL 2.0 제3.2조·제3.3조를 준수하고 홈랩 외부 트래픽을 분리함
+    * **배포 빌드 (외부 릴리즈):** 인스톨러(`polaris-*.installer.exe`) 외부 배포 시, 해당 릴리즈 태그의 `polaris-overlay` 소스를 외부 GitHub 퍼블릭 저장소에 동시 공개하여 GPLv3 및 MPL 2.0 제3.2조·제3.3조를 준수하고 홈랩 외부 트래픽을 분리함
 * **개발 원칙:**
   * Electron/WebView 래퍼 방식이 아닌 **순수 Gecko C++/Rust/XHTML 네이티브 엔진 풀 빌드**로 성능과 안정성 확보
   * 외부 상용 서비스나 클라우드 CDN에 의존하지 않는 **완전 자급자족형 로컬 빌드 및 자체 홈랩 인프라 배포 파이프라인** 구축
@@ -81,7 +81,8 @@ E:\
         ├── scripts\
         │   ├── prepare.sh             # 업스트림 ESR 소스에 브랜딩, 정책, 패치 자동 적용
         │   └── publish.ps1            # 빌드된 Installer와 SHA-256 해시를 Xpenology/Rocky로 배포
-        ├── LICENSE                    # MPL 2.0 전문
+        ├── LICENSE                    # GNU GPL v3.0 전문 (프로젝트 전체 및 자체 코드)
+        ├── LICENSE-MPL-2.0            # MPL 2.0 전문 (업스트림 Gecko 및 Mozilla 파생 파일)
         ├── NOTICE                     # Mozilla Firefox(Gecko) 파생 저작물 및 상표권 분리 고지
         ├── mozconfig                  # Windows x64 ESR 릴리즈 빌드 설정
         └── POLARIS_SPEC.md            # 본 프로젝트 명세서
@@ -140,13 +141,14 @@ ac_add_options --disable-updater
 export MOZ_TELEMETRY_REPORTING=0
 ```
 
-## 4. MPL 2.0 및 상표권 분리 준수 기준 (외부 배포 시 필수)
+## 4. GPLv3 / MPL 2.0 및 상표권 분리 준수 기준 (외부 배포 시 필수)
 
-1. **소스 제공 의무 (MPL 2.0 제3.2조):**
+1. **소스 제공 의무 (GPLv3 제6조 & MPL 2.0 제3.2조):**
    * 외부 배포 바이너리를 빌드할 때는 반드시 해당 커밋/태그를 외부 GitHub 퍼블릭 저장소(`public` 원격지)에 푸시하여 무상으로 접근 가능하게 유지하며, 마지막 배포일로부터 최소 3년간 보존함.
+   * Project Polaris 전체 결합물(Larger Work) 및 자체 제작 모듈은 `GPL-3.0-or-later`로 배포되므로, 제3자가 이를 수정·결합해 재배포할 경우 전체 파생 소스 공개가 강제됨.
 2. **필수 고지 유지 (MPL 2.0 제3.1조 & 제3.3조):**
-   * 브라우저 내장 `about:license` 페이지를 보존하고, 수정된 기존 Mozilla 파일 상단의 MPL 2.0 라이선스 헤더 주석을 삭제하지 않음.
-   * 배포 페이지 및 릴리즈 노트에 MPL 2.0 라이선스 전문 링크, 공개 소스 저장소 URL, Mozilla 비제휴(Independent build) 안내 문구를 명시함.
+   * 브라우저 내장 `about:license` 페이지를 보존하고, 수정된 기존 Mozilla 파일 및 `browser/branding/unofficial` 파생 파일 상단의 MPL 2.0 라이선스 헤더 주석을 삭제하지 않음 (`LICENSE-MPL-2.0` 동봉).
+   * 배포 페이지 및 릴리즈 노트에 `GPL-3.0-or-later` 및 `MPL 2.0` 라이선스 안내, 공개 소스 저장소 URL, Mozilla 비제휴(Independent build) 안내 문구를 명시함.
 3. **상표권 분리 (MPL 2.0 제2.1조 예외 사항):**
    * 실행 아이콘, 앱 이름(`Polaris`), 설치 경로, 레지스트리 키, User-Agent 식별자 및 기본 서비스 엔드포인트에서 공식 Firefox 상표 및 Mozilla 전용 백엔드 의존성을 완전히 제거함.
 

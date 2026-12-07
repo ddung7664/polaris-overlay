@@ -22,7 +22,8 @@ polaris-overlay/
 │   ├── setup-env.ps1          # Phase 1 Windows E: drive directory & env var helper
 │   ├── prepare.sh             # Applies branding, mozconfig, policies, and patches to ESR source
 │   └── publish.ps1            # Archives installer + SHA256SUMS and optionally uploads via SCP
-├── LICENSE                    # Mozilla Public License Version 2.0 (MPL 2.0)
+├── LICENSE                    # GNU General Public License v3.0 (GPL-3.0-or-later)
+├── LICENSE-MPL-2.0            # Mozilla Public License v2.0 (for upstream Gecko / Mozilla-derived files)
 ├── NOTICE                     # Upstream Gecko/Firefox attribution & non-affiliation notices
 ├── mozconfig                  # Windows x86_64 release build options
 └── POLARIS_SPEC.md            # Full Architecture & Implementation Spec
@@ -55,6 +56,7 @@ polaris-overlay/
 
 ## License & Notices
 
-* Licensed under the **Mozilla Public License, v. 2.0** (`LICENSE`).
+* **Project Polaris (Larger Work) & Original Modules/Scripts:** Licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** ([`LICENSE`](LICENSE)), pursuant to MPL 2.0 Section 3.3 (Secondary Licenses).
+* **Upstream Mozilla Gecko / Firefox ESR & Mozilla-derived files:** Remain licensed under **MPL 2.0** ([`LICENSE-MPL-2.0`](LICENSE-MPL-2.0)) with all original copyright headers and `about:license` preserved.
 * Polaris is an independent build based on Mozilla Gecko / Firefox ESR source code and is **not** affiliated with, endorsed by, or sponsored by the Mozilla Foundation or Mozilla Corporation.
-* See [`NOTICE`](NOTICE) and [`POLARIS_SPEC.md`](POLARIS_SPEC.md) for full copyright, trademark separation, and StelLive fan-project disclaimers.
+* See [`NOTICE`](NOTICE) and [`POLARIS_SPEC.md`](POLARIS_SPEC.md) for full licensing, trademark separation, and StelLive fan-project disclaimers.
