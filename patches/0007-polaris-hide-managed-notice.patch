@@ -1,0 +1,14 @@
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -1076,9 +1076,5 @@
+ }
+ 
+ function maybeDisplayPoliciesNotice() {
+-  if (Services.policies.status == Services.policies.ACTIVE) {
+-    document
+-      .getElementById("policies-container-content")
+-      .removeAttribute("hidden");
+-  }
++  // Hidden in Polaris: built-in policies.json is used for de-Mozilla defaults.
+ }
