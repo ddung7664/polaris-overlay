@@ -138,7 +138,7 @@ export MOZ_SOURCE_CHANGESET="$(git -C /e/polaris-build/polaris-overlay rev-parse
 # 텔레메트리 및 불필요한 Mozilla 백그라운드 서비스 제거
 ac_add_options --disable-crashreporter
 ac_add_options --disable-updater
-export MOZ_TELEMETRY_REPORTING=0
+export MOZ_TELEMETRY_REPORTING=
 ```
 
 ## 4. GPLv3 / MPL 2.0 및 상표권 분리 준수 기준 (외부 배포 시 필수)
