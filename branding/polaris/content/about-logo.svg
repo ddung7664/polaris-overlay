@@ -1,0 +1,55 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <clipPath id="polaris-circle">
+      <circle cx="128" cy="128" r="108"/>
+    </clipPath>
+    <radialGradient id="polaris-orb" cx="56%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="52%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060A17"/>
+    </radialGradient>
+    <radialGradient id="polaris-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.42"/>
+      <stop offset="60%" stop-color="#34D399" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="polaris-rib1" x1="18%" y1="12%" x2="88%" y2="88%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="35%" stop-color="#06B6D4"/>
+      <stop offset="70%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="polaris-rib2" x1="10%" y1="55%" x2="92%" y2="45%">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="48%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="polaris-shadow" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="polaris-star" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#ECFEFF"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#polaris-circle)">
+    <circle cx="128" cy="128" r="108" fill="url(#polaris-orb)"/>
+    <circle cx="138" cy="112" r="76" fill="url(#polaris-halo)"/>
+    <path d="M 156 18 C 96 14, 42 58, 42 126 C 42 192, 98 228, 162 214 C 204 204, 232 168, 240 120 L 244 244 L 12 244 L 12 12 Z"
+          fill="url(#polaris-shadow)" opacity="0.55"/>
+    <path d="M 156 20 A 108 108 0 1 0 234 114 C 228 158, 192 190, 146 190 C 96 190, 62 152, 66 106 C 70 64, 108 32, 156 20 Z"
+          fill="url(#polaris-rib1)"/>
+    <path d="M 32 174 A 108 108 0 0 0 236 128 C 236 118, 235 108, 232 98 C 222 152, 178 194, 122 196 C 82 198, 50 186, 32 174 Z"
+          fill="url(#polaris-rib2)" opacity="0.9"/>
+    <path d="M 136 22 C 88 28, 48 68, 44 118 C 52 72, 92 38, 144 28 Z"
+          fill="#FFFFFF" opacity="0.32"/>
+  </g>
+
+  <path d="M 138 50 C 143 92, 158 107, 200 112 C 158 117, 143 132, 138 174 C 133 132, 118 117, 76 112 C 118 107, 133 92, 138 50 Z"
+        fill="url(#polaris-star)"/>
+</svg>
