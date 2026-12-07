@@ -1,0 +1,140 @@
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4120,6 +4120,11 @@
+ pref("general.smoothScroll", true, sticky);
+ 
+ // Trigger FOG's Artifact Build support on artifact builds.
+ #ifdef MOZ_ARTIFACT_BUILDS
+   pref("telemetry.fog.artifact_build", true);
+ #endif
++
++// Polaris web compatibility & streaming platform override
++pref("polaris.compat.platform_override.enabled", false);
++pref("polaris.compat.platform_override.target_domains", "chzzk.naver.com,apis.naver.com");
++pref("polaris.compat.platform_override.profile", "linux_x86_64");
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -132,6 +132,7 @@
+     "PartnerLinkAttribution.sys.mjs",
+     "PermissionPromptTargeting.sys.mjs",
+     "PermissionUI.sys.mjs",
++    "PolarisPlatformCompat.sys.mjs",
+     "PopupAndRedirectBlockerObserver.sys.mjs",
+     "ProcessHangMonitor.sys.mjs",
+     "ReducedProtectionNotification.sys.mjs",
+diff --git a/browser/actors/moz.build b/browser/actors/moz.build
+--- a/browser/actors/moz.build
++++ b/browser/actors/moz.build
+@@ -118,6 +118,7 @@
+     "EncryptedMediaParent.sys.mjs",
+     "FormValidationChild.sys.mjs",
+     "FormValidationParent.sys.mjs",
++    "PolarisPlatformCompatChild.sys.mjs",
+     "LightweightThemeChild.sys.mjs",
+     "LinkHandlerChild.sys.mjs",
+     "LinkHandlerParent.sys.mjs",
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -699,7 +699,20 @@
+     messageManagerGroups: ["browsers"],
+     allFrames: true,
+   },
+ 
++  PolarisPlatformCompat: {
++    child: {
++      esModuleURI: "resource:///actors/PolarisPlatformCompatChild.sys.mjs",
++      events: {
++        DOMDocElementInserted: { capture: true },
++      },
++    },
++
++    matches: ["http://*/*", "https://*/*"],
++    allFrames: true,
++    enablePreference: "polaris.compat.platform_override.enabled",
++  },
++
+   Profiles: {
+     parent: {
+       esModuleURI: "resource:///actors/ProfilesParent.sys.mjs",
+diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -50,7 +50,8 @@
+   PdfJs: "resource://pdf.js/PdfJs.sys.mjs",
+   PlacesBrowserStartup:
+     "moz-src:///browser/components/places/PlacesBrowserStartup.sys.mjs",
++  PolarisPlatformCompat: "resource:///modules/PolarisPlatformCompat.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ProfileDataUpgrader:
+     "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
+   RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
+@@ -414,8 +415,10 @@
+     }
+ 
++    lazy.PolarisPlatformCompat.init();
++
+     lazy.BrowserUtils.callModulesFromCategory({
+       categoryName: "browser-before-ui-startup",
+     });
+ 
+     Services.obs.notifyObservers(null, "browser-ui-startup-complete");
+   },
+diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+--- a/browser/components/preferences/jar.mn
++++ b/browser/components/preferences/jar.mn
+@@ -41,7 +41,8 @@
+    content/browser/preferences/config/languages.mjs                     (config/languages.mjs)
+    content/browser/preferences/config/permissions-data.mjs              (config/permissions-data.mjs)
+    content/browser/preferences/config/tabs-browsing.mjs                 (config/tabs-browsing.mjs)
++   content/browser/preferences/config/polaris.mjs                       (config/polaris.mjs)
+    content/browser/preferences/config/privacy.mjs                       (config/privacy.mjs)
+    content/browser/preferences/config/LegacyPaneMappings.mjs            (config/LegacyPaneMappings.mjs)
+    content/browser/preferences/config/search.mjs                        (config/search.mjs)
+    content/browser/preferences/config/translations.mjs                  (config/translations.mjs)
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -45,5 +45,6 @@
+   <link rel="localization" href="browser/preferences/fonts.ftl"/>
+   <link rel="localization" href="browser/preferences/moreFromMozilla.ftl"/>
+   <link rel="localization" href="browser/preferences/preferences.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <link rel="localization" href="toolkit/firefoxlabs/features.ftl"/>
+@@ -186,8 +187,13 @@
+         iconsrc="chrome://browser/skin/labs-16.svg"
+         data-l10n-id="settings-pane-labs-title2">
+       </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-polaris"
++        view="panePolaris"
++        iconsrc="chrome://branding/content/icon16.png"
++        data-l10n-id="pane-polaris-title">
++      </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-about-firefox"
+         view="paneAbout"
+         iconsrc="chrome://browser/skin/sidebar/firefox.svg"
+         data-l10n-id="pane-about-firefox-title">
+       </html:moz-page-nav-button>
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -461,9 +461,16 @@
+   },
+   containers: {
+     parent: srdSectionEnabled("tabsBrowsing") ? "tabsBrowsing" : "general",
+     l10nId: "containers-section-header2",
+     groupIds: ["containers"],
+     module: "chrome://browser/content/preferences/config/containers.mjs",
+   },
++  polaris: {
++    l10nId: "polaris-settings-header",
++    iconSrc: "chrome://branding/content/icon16.png",
++    groupIds: ["polarisCompat"],
++    module: "chrome://browser/content/preferences/config/polaris.mjs",
++    visible: () => true,
++  },
+ });
+ 

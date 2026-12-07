@@ -75,6 +75,25 @@ if [[ -d "$L10N_KO_DIR" ]] && [[ -d "$OVERLAY_DIR/branding/polaris/locales/ko" ]
   echo "  - Korean branding l10n files updated: $updated_ko"
 fi
 
+echo "[1b/4] Syncing Polaris overlay sources into $MOZILLA_SRC/browser..."
+if [[ -d "$OVERLAY_DIR/src/browser" ]]; then
+  updated_src=0
+  while IFS= read -r -d '' src_file; do
+    rel_path="${src_file#"$OVERLAY_DIR/src/browser/"}"
+    if [[ "$rel_path" == locales/ko/* ]]; then
+      if [[ -d "$L10N_KO_DIR" ]]; then
+        ko_rel="${rel_path#locales/ko/}"
+        if copy_if_changed "$src_file" "$L10N_KO_DIR/browser/$ko_rel"; then
+          updated_src=$((updated_src + 1))
+        fi
+      fi
+    elif copy_if_changed "$src_file" "$MOZILLA_SRC/browser/$rel_path"; then
+      updated_src=$((updated_src + 1))
+    fi
+  done < <(find "$OVERLAY_DIR/src/browser" -type f -print0)
+  echo "  - Overlay source files updated: $updated_src"
+fi
+
 echo "[2/4] Installing mozconfig..."
 if copy_if_changed "$OVERLAY_DIR/mozconfig" "$MOZILLA_SRC/mozconfig"; then
   echo "  - Updated mozconfig"
