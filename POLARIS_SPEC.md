@@ -94,7 +94,7 @@ E:\
 
 1. **Visual Studio 2022 Build Tools (`E:\Tools\VS2022` 설치):**
    ```powershell
-   winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --norestart --installPath E:\Tools\VS2022\BuildTools --cachePath E:\Tools\VS2022\Cache --sharedInstallPath E:\Tools\VS2022\Shared --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --norestart --installPath E:\Tools\VS2022\BuildTools --path cache=E:\Tools\VS2022\Cache --path shared=E:\Tools\VS2022\Shared --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
    ```
 2. **MozillaBuild (`E:\Tools\mozilla-build` 설치):**
    * 공식 `MozillaBuildSetup-Latest.exe` 설치 시 대상 경로를 `E:\Tools\mozilla-build`로 지정.
