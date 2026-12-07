@@ -1,7 +1,7 @@
 diff --git a/browser/base/content/aboutDialog.js b/browser/base/content/aboutDialog.js
 --- a/browser/base/content/aboutDialog.js
 +++ b/browser/base/content/aboutDialog.js
-@@ -51,9 +51,12 @@
+@@ -51,8 +51,11 @@
      ["base-arch-nightly", "aboutdialog-version-arch-nightly"],
    ]);
    let versionIdKey = "base";
