@@ -80,9 +80,9 @@ rm -f \
   "$MOZILLA_SRC/browser/modules/PolarisPlatformCompat.sys.mjs" \
   "$MOZILLA_SRC/browser/actors/PolarisPlatformCompatChild.sys.mjs"
 
-PRESET_PATCH="$OVERLAY_DIR/patches/0009-polaris-chzzk-preset.patch"
+PRESET_PATCH="$(find "$OVERLAY_DIR/patches" -maxdepth 1 -name '0009-*.patch' | head -n 1 || true)"
 preset_applied=0
-if [[ -f "$PRESET_PATCH" ]] && git -C "$MOZILLA_SRC" apply --reverse --check "$PRESET_PATCH" >/dev/null 2>&1; then
+if [[ -n "$PRESET_PATCH" ]] && [[ -f "$PRESET_PATCH" ]] && git -C "$MOZILLA_SRC" apply --reverse --check "$PRESET_PATCH" >/dev/null 2>&1; then
   preset_applied=1
 fi
 
