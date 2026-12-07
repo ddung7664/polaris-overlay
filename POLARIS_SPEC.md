@@ -118,7 +118,7 @@ E:\
 
 ```ini
 # 타깃 아키텍처 (Windows x86_64)
-ac_add_options --target=x86_64-pc-mingw32
+ac_add_options --target=x86_64-pc-windows-msvc
 
 # 릴리즈 최적화
 ac_add_options --enable-release

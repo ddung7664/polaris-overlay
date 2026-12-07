@@ -10,4 +10,4 @@
 -brand-full-name = Polaris
 -brand-product-name = Polaris
 -vendor-short-name = ArenStudio
-trademarkInfo = "Polaris is an independent build based on Mozilla Gecko / Firefox ESR and is not affiliated with the Mozilla Foundation."
+trademarkInfo = Polaris is an independent build based on Mozilla Gecko / Firefox ESR and is not affiliated with the Mozilla Foundation.
