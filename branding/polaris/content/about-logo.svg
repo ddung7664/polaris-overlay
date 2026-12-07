@@ -38,14 +38,14 @@
   </defs>
 
   <g clip-path="url(#polaris-circle)">
-    <circle cx="128" cy="128" r="108" fill="url(#polaris-orb)"/>
+    <circle cx="128" cy="128" r="107" fill="url(#polaris-orb)"/>
     <circle cx="138" cy="112" r="76" fill="url(#polaris-halo)"/>
-    <path d="M 156 18 C 96 14, 42 58, 42 126 C 42 192, 98 228, 162 214 C 204 204, 232 168, 240 120 L 244 244 L 12 244 L 12 12 Z"
+    <path d="M 156 18 C 96 14, 42 58, 42 126 C 42 192, 98 228, 162 214 C 204 204, 232 168, 240 120 L 256 120 L 256 256 L 0 256 L 0 0 Z"
           fill="url(#polaris-shadow)" opacity="0.55"/>
-    <path d="M 156 20 A 108 108 0 1 0 234 114 C 228 158, 192 190, 146 190 C 96 190, 62 152, 66 106 C 70 64, 108 32, 156 20 Z"
+    <path d="M 158 14 C 108 26, 70 62, 66 106 C 62 152, 96 190, 146 190 C 192 190, 228 158, 240 110 L 256 110 L 256 256 L 0 256 L 0 0 L 158 0 Z"
           fill="url(#polaris-rib1)"/>
-    <path d="M 32 174 A 108 108 0 0 0 236 128 C 236 118, 235 108, 232 98 C 222 152, 178 194, 122 196 C 82 198, 50 186, 32 174 Z"
-          fill="url(#polaris-rib2)" opacity="0.9"/>
+    <path d="M 24 170 C 46 184, 82 198, 122 196 C 178 194, 222 152, 238 96 L 256 96 L 256 256 L 0 256 L 0 170 Z"
+          fill="url(#polaris-rib2)" opacity="0.92"/>
     <path d="M 136 22 C 88 28, 48 68, 44 118 C 52 72, 92 38, 144 28 Z"
           fill="#FFFFFF" opacity="0.32"/>
   </g>
