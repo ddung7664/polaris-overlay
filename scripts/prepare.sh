@@ -25,17 +25,56 @@ if [[ ! -d "$UNOFFICIAL_BRANDING" ]]; then
   exit 1
 fi
 
+copy_if_changed() {
+  local src="$1"
+  local dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if [[ -f "$dst" ]] && cmp -s "$src" "$dst"; then
+    return 1
+  fi
+  cp -f "$src" "$dst"
+  return 0
+}
+
 echo "[1/4] Preparing Polaris branding at $TARGET_BRANDING..."
-rm -rf "$TARGET_BRANDING"
-cp -a "$UNOFFICIAL_BRANDING" "$TARGET_BRANDING"
-cp -a "$OVERLAY_DIR/branding/polaris/." "$TARGET_BRANDING/"
+STAGING_BRANDING="$TMPDIR/polaris-branding-stage"
+rm -rf "$STAGING_BRANDING"
+cp -a "$UNOFFICIAL_BRANDING" "$STAGING_BRANDING"
+cp -a "$OVERLAY_DIR/branding/polaris/." "$STAGING_BRANDING/"
+
+mkdir -p "$TARGET_BRANDING"
+updated_branding=0
+while IFS= read -r -d '' src_file; do
+  rel_path="${src_file#"$STAGING_BRANDING/"}"
+  if copy_if_changed "$src_file" "$TARGET_BRANDING/$rel_path"; then
+    updated_branding=$((updated_branding + 1))
+  fi
+done < <(find "$STAGING_BRANDING" -type f -print0)
+
+# Remove stale files that no longer exist in staging
+while IFS= read -r -d '' dst_file; do
+  rel_path="${dst_file#"$TARGET_BRANDING/"}"
+  if [[ ! -f "$STAGING_BRANDING/$rel_path" ]]; then
+    rm -f "$dst_file"
+  fi
+done < <(find "$TARGET_BRANDING" -type f -print0)
+find "$TARGET_BRANDING" -type d -empty -delete 2>/dev/null || true
+rm -rf "$STAGING_BRANDING"
+echo "  - Branding files updated: $updated_branding"
 
 echo "[2/4] Installing mozconfig..."
-cp -f "$OVERLAY_DIR/mozconfig" "$MOZILLA_SRC/mozconfig"
+if copy_if_changed "$OVERLAY_DIR/mozconfig" "$MOZILLA_SRC/mozconfig"; then
+  echo "  - Updated mozconfig"
+else
+  echo "  - Unchanged mozconfig (mtime preserved)"
+fi
 
 echo "[3/4] Installing enterprise policies.json..."
-mkdir -p "$MOZILLA_SRC/browser/app/distribution"
-cp -f "$OVERLAY_DIR/policies/policies.json" "$MOZILLA_SRC/browser/app/distribution/policies.json"
+if copy_if_changed "$OVERLAY_DIR/policies/policies.json" "$MOZILLA_SRC/browser/app/distribution/policies.json"; then
+  echo "  - Updated policies.json"
+else
+  echo "  - Unchanged policies.json (mtime preserved)"
+fi
 
 echo "[4/4] Applying patches from patches/series..."
 SERIES_FILE="$OVERLAY_DIR/patches/series"
@@ -67,5 +106,7 @@ echo ""
 echo "Polaris overlay applied successfully."
 echo "Next steps inside MozillaBuild shell:"
 echo "  cd $MOZILLA_SRC"
-echo "  ./mach build"
-echo "  ./mach package"
+echo "  # Full / C++ / .ico changes:"
+echo "  ./mach build && ./mach package"
+echo "  # UI / SVG / PNG / WebExtension-only fast rebuild:"
+echo "  ./mach build faster && ./mach package"
