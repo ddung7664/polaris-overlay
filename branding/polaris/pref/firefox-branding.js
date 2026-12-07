@@ -4,6 +4,9 @@
 
 // Polaris branding-specific default preferences (de-Mozilla)
 
+// Polaris browser version (displayed in About Polaris & Settings while keeping Gecko 153.x compatibility)
+pref("polaris.version", "0.1.0");
+
 pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_welcome_url.additional", "");

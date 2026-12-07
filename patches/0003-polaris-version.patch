@@ -1,0 +1,31 @@
+diff --git a/browser/base/content/aboutDialog.js b/browser/base/content/aboutDialog.js
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -51,9 +51,12 @@
+     ["base-arch-nightly", "aboutdialog-version-arch-nightly"],
+   ]);
+   let versionIdKey = "base";
++  const polarisVersion = Services.prefs.getStringPref("polaris.version", "");
+   let versionAttributes = {
+-    version: AppConstants.MOZ_APP_VERSION_DISPLAY,
++    version: polarisVersion
++      ? `${polarisVersion} (Gecko ${AppConstants.MOZ_APP_VERSION_DISPLAY})`
++      : AppConstants.MOZ_APP_VERSION_DISPLAY,
+   };
+ 
+   let arch = Services.sysinfo.get("arch");
+diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -198,7 +198,10 @@
+ Preferences.addSetting({
+   id: "updateAppInfo",
+   getControlConfig(config) {
+-    let version = AppConstants.MOZ_APP_VERSION_DISPLAY;
++    const polarisVersion = Services.prefs.getStringPref("polaris.version", "");
++    let version = polarisVersion
++      ? `${polarisVersion} (Gecko ${AppConstants.MOZ_APP_VERSION_DISPLAY})`
++      : AppConstants.MOZ_APP_VERSION_DISPLAY;
+     let distribution;
+     let distributionId;
+     let releaseNotesURL = "";
