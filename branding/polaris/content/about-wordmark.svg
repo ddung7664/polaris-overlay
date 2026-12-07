@@ -1,16 +1,16 @@
 <!-- Copyright (C) 2026 ArenStudio (Project Polaris)
    - SPDX-License-Identifier: GPL-3.0-or-later -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 99">
-  <text x="0" y="56"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112">
+  <text x="0" y="68"
         font-family="Segoe UI, system-ui, -apple-system, sans-serif"
-        font-size="56"
+        font-size="72"
         font-weight="700"
-        letter-spacing="-1"
+        letter-spacing="-1.2"
         fill="context-fill #ffffff">Polaris</text>
-  <text x="3" y="86"
+  <text x="3" y="98"
         font-family="Segoe UI, system-ui, -apple-system, sans-serif"
-        font-size="18"
+        font-size="16"
         font-weight="600"
-        letter-spacing="4"
+        letter-spacing="4.2"
         fill="#34D399">POWERED BY GECKO</text>
 </svg>

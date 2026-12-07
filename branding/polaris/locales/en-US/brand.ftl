@@ -11,3 +11,4 @@
 -brand-product-name = Polaris
 -vendor-short-name = ArenStudio
 trademarkInfo = Polaris is an independent build based on Mozilla Gecko / Firefox ESR and is not affiliated with the Mozilla Foundation.
+polaris-about-desc = { -brand-short-name } is an open-source Gecko-based web browser developed by <label data-l10n-name="polaris-author-link">{ -vendor-short-name }</label>.
