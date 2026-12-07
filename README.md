@@ -6,14 +6,8 @@
 
 ---
 
-## 1. Key Principles & Roadmap / 주요 원칙 및 로드맵
+## 1. Feature Roadmap / 주요 기능 로드맵
 
-### Core Design / 핵심 설계
-* **Pure Native Gecko Engine / 순수 Gecko 네이티브 빌드:** Full C++/Rust/XHTML build on top of Firefox ESR (`esr153`), supporting native multi-process isolation and hardware acceleration. / Firefox ESR 기반 C++/Rust/XHTML 풀 빌드로 네이티브 멀티프로세스 격리 및 하드웨어 가속 지원.
-* **Privacy & Minimal Bloat / 텔레메트리 및 불필요 기능 제거:** Telemetry, crash reporter, Pocket, and Mozilla updater/accounts are disabled by default (`mozconfig` & `policies.json`). / 기본 설정에서 텔레메트리, 크래시 리포터, Pocket, Mozilla 계정 및 업데이터 비활성화.
-* **Trademark Separation / 상표권 완전 분리:** Official Firefox trademarks, logos, and Mozilla-specific service endpoints are replaced with independent Polaris branding. / 공식 Firefox 상표, 로고 및 Mozilla 전용 백엔드 엔드포인트를 제거하고 Polaris 자체 브랜딩 적용.
-
-### Planned Features / 스텔라이브 특화 기능 로드맵
 1. **Sidebar Live Hub / 사이드바 라이브 허브:** Real-time CHZZK & YouTube official channel on-air status, schedules, and notice feeds in the browser sidebar. / 치지직·유튜브 공식 채널 실시간 온에어 상태, 방송 일정 및 공지 피드 통합.
 2. **Local Same-Origin Follow Duration Widget / 로컬 인증 기반 팔로우 경과일 위젯:** Reads `followingSince` directly inside the browser's local Same-Origin session to display follow duration. / 브라우저 내부의 로컬 Same-Origin 세션에서 직접 `followingSince` 정보를 읽어 팔로우 경과일을 표시.
 3. **Multi-View & Multi-PIP / 멀티뷰 & 다중 PIP:** Split-screen grid layouts and native multi-window Picture-in-Picture with chat overlay support for collaborative streams. / 합방 동시 시청을 위한 분할 화면 및 Gecko 순정 다중 PIP·채팅 오버레이 지원.
