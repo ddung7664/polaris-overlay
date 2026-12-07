@@ -1,21 +1,29 @@
 /* Copyright (C) 2026 ArenStudio (Project Polaris)
  * SPDX-License-Identifier: GPL-3.0-or-later */
 
-const PREF_ENABLED = "polaris.chzzk.direct_1080p.enabled";
-const STORAGE_KEY = "polaris_chzzk_selected_quality";
+const PREF_DIRECT_1080P = "polaris.chzzk.direct_1080p.enabled";
+const PREF_SKIP_VIDEO_ADS = "polaris.chzzk.skip_video_ads.enabled";
+
+const STORAGE_KEY = "quality-text";
 const QUALITY_LIST_SELECTOR = "ul.pzp-setting-quality-pane__list-container > li";
 const QUALITY_INTRO_SELECTOR = "div.pzp-setting-intro-quality";
 const SOURCE_LABEL = "480p";
 const TARGET_LABEL = "1080p (Direct)";
 
+const AD_CONTAINER_SELECTOR = ".pzp-pc-ad-container";
+const AD_SKIP_BUTTON_SELECTORS =
+  '.pzp-pc-ad-skip-button, button[class*="ad-skip"], button[class*="skip_btn"], .btn_skip';
+const AD_POLL_INTERVAL_MS = 150;
+
 /**
- * Synchronizes player quality UI labels ("480p" -> "1080p (Direct)") and
- * saves/restores the selected quality via localStorage on chzzk.naver.com/live/
- * when polaris.chzzk.direct_1080p.enabled is true.
+ * Content actor for chzzk.naver.com providing:
+ * 1) Quality UI label sync ("480p" -> "1080p (Direct)") & "quality-text" persistence
+ * 2) Pre-roll / mid-roll video ad auto-skip without network request blocking
  */
 export class PolarisPlatformCompatChild extends JSWindowActorChild {
   #observer = null;
   #observedRoot = null;
+  #adTimerId = null;
   #boundItems = new WeakSet();
   #restoredPath = null;
   #isSyncing = false;
@@ -25,36 +33,52 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
       return;
     }
 
-    if (!Services.prefs.getBoolPref(PREF_ENABLED, false)) {
+    const direct1080p = Services.prefs.getBoolPref(PREF_DIRECT_1080P, false);
+    const skipAds = Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false);
+    if (!direct1080p && !skipAds) {
       return;
     }
 
     const doc = this.document;
+    const win = this.contentWindow;
     const root = doc?.body || doc?.documentElement;
-    if (!root) {
+    if (!root || !win || win.location?.hostname !== "chzzk.naver.com") {
       return;
     }
 
-    this.#syncQualityLabels(doc);
+    this.#runTasks(doc, win);
 
-    if (this.#observer && this.#observedRoot === root) {
-      return;
+    if (!this.#observer || this.#observedRoot !== root) {
+      this.#disconnectObserver();
+      this.#observedRoot = root;
+      this.#observer = new win.MutationObserver(() => {
+        this.#runTasks(doc, win);
+      });
+      this.#observer.observe(root, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
     }
 
-    this.#disconnectObserver();
-    this.#observedRoot = root;
-    this.#observer = new doc.defaultView.MutationObserver(() => {
-      this.#syncQualityLabels(doc);
-    });
-    this.#observer.observe(root, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+    if (skipAds && !this.#adTimerId) {
+      this.#adTimerId = win.setInterval(() => {
+        if (!Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false)) {
+          return;
+        }
+        this.#trySkipVideoAds(doc, win);
+      }, AD_POLL_INTERVAL_MS);
+    }
   }
 
   didDestroy() {
     this.#disconnectObserver();
+    if (this.#adTimerId) {
+      try {
+        this.contentWindow?.clearInterval(this.#adTimerId);
+      } catch {}
+      this.#adTimerId = null;
+    }
   }
 
   #disconnectObserver() {
@@ -67,22 +91,37 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
     }
   }
 
-  #getNormalizedQualityLabel(el) {
+  #runTasks(doc, win) {
+    if (Services.prefs.getBoolPref(PREF_DIRECT_1080P, false)) {
+      this.#syncQualityLabels(doc, win);
+    }
+    if (Services.prefs.getBoolPref(PREF_SKIP_VIDEO_ADS, false)) {
+      this.#trySkipVideoAds(doc, win);
+    }
+  }
+
+  #getNormalizedText(el) {
     return (el?.textContent || "").trim().replace(/\s+/g, " ");
   }
 
-  #syncQualityLabels(doc) {
-    if (this.#isSyncing) {
-      return;
+  #isElementVisible(el, win) {
+    if (!el || el.hidden) {
+      return false;
     }
+    try {
+      const style = win.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    } catch {
+      return false;
+    }
+  }
 
-    const win = this.contentWindow;
-    const loc = win?.location;
-    if (
-      !loc ||
-      loc.hostname !== "chzzk.naver.com" ||
-      !loc.pathname.startsWith("/live/")
-    ) {
+  #syncQualityLabels(doc, win) {
+    if (this.#isSyncing || !win.location?.pathname?.startsWith("/live/")) {
       return;
     }
 
@@ -90,7 +129,7 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
     try {
       const listItems = [...doc.querySelectorAll(QUALITY_LIST_SELECTOR)];
       const introEls = [...doc.querySelectorAll(QUALITY_INTRO_SELECTOR)];
-      const NodeFilterRef = doc.defaultView?.NodeFilter || { SHOW_TEXT: 4 };
+      const NodeFilterRef = win.NodeFilter || { SHOW_TEXT: 4 };
 
       for (const el of [...listItems, ...introEls]) {
         const walker = doc.createTreeWalker(el, NodeFilterRef.SHOW_TEXT);
@@ -112,7 +151,7 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
         if (!this.#boundItems.has(item)) {
           this.#boundItems.add(item);
           item.addEventListener("click", () => {
-            const label = this.#getNormalizedQualityLabel(item);
+            const label = this.#getNormalizedText(item);
             if (!label) {
               return;
             }
@@ -123,19 +162,19 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
         }
       }
 
-      if (listItems.length && this.#restoredPath !== loc.pathname) {
+      if (listItems.length && this.#restoredPath !== win.location.pathname) {
         let savedQuality = "";
         try {
           savedQuality = win.localStorage?.getItem(STORAGE_KEY) || "";
         } catch {}
 
         if (savedQuality) {
-          const currentIntroText = this.#getNormalizedQualityLabel(introEls[0]);
+          const currentIntroText = this.#getNormalizedText(introEls[0]);
           const targetItem = listItems.find(item =>
-            this.#getNormalizedQualityLabel(item).includes(savedQuality)
+            this.#getNormalizedText(item).includes(savedQuality)
           );
           if (targetItem) {
-            this.#restoredPath = loc.pathname;
+            this.#restoredPath = win.location.pathname;
             const isAlreadySelected =
               targetItem.getAttribute("aria-checked") === "true" ||
               targetItem.getAttribute("aria-selected") === "true" ||
@@ -145,11 +184,71 @@ export class PolarisPlatformCompatChild extends JSWindowActorChild {
             }
           }
         } else {
-          this.#restoredPath = loc.pathname;
+          this.#restoredPath = win.location.pathname;
         }
       }
     } catch {} finally {
       this.#isSyncing = false;
     }
+  }
+
+  #trySkipVideoAds(doc, win) {
+    try {
+      const adContainer = doc.querySelector(AD_CONTAINER_SELECTOR);
+      const isAdContainerActive = this.#isElementVisible(adContainer, win);
+
+      const adVideos = new Set();
+      if (adContainer && isAdContainerActive) {
+        for (const video of adContainer.querySelectorAll("video")) {
+          adVideos.add(video);
+        }
+      }
+
+      // Inspect standalone ad videos while strictly protecting the main blob stream.
+      for (const video of doc.querySelectorAll("video")) {
+        const src = video.currentSrc || video.src || "";
+        const isMainBlobStream =
+          video.matches("video.webplayer-internal-video") &&
+          src.startsWith("blob:");
+
+        if (isMainBlobStream && !isAdContainerActive) {
+          continue;
+        }
+
+        if (
+          isAdContainerActive ||
+          (!isMainBlobStream &&
+            !src.startsWith("blob:") &&
+            video.closest('[class*="ad"]'))
+        ) {
+          adVideos.add(video);
+        }
+      }
+
+      if (!isAdContainerActive && adVideos.size === 0) {
+        return;
+      }
+
+      for (const video of adVideos) {
+        try {
+          if (!video.muted) {
+            video.muted = true;
+          }
+          if (
+            Number.isFinite(video.duration) &&
+            video.duration > 0 &&
+            video.currentTime < video.duration
+          ) {
+            video.currentTime = video.duration;
+          }
+        } catch {}
+      }
+
+      for (const btn of doc.querySelectorAll(AD_SKIP_BUTTON_SELECTORS)) {
+        if (!btn.disabled && this.#isElementVisible(btn, win)) {
+          btn.click();
+        }
+      }
+    } catch {}
   }
 }

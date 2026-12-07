@@ -1,0 +1,39 @@
+diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
+--- a/netwerk/protocol/http/nsHttpChannel.cpp
++++ b/netwerk/protocol/http/nsHttpChannel.cpp
+@@ -7668,6 +7668,35 @@
+ 
+   AUTO_PROFILER_FLOW_MARKER("nsHttpChannel::AsyncOpen", NETWORK,
+                             Flow::FromPointer(this));
++
++  if (mURI &&
++      Preferences::GetBool("polaris.chzzk.direct_1080p.enabled", false)) {
++    nsAutoCString host;
++    nsAutoCString path;
++    if (NS_SUCCEEDED(mURI->GetAsciiHost(host)) &&
++        NS_SUCCEEDED(mURI->GetPathQueryRef(path))) {
++      ToLowerCase(host);
++      bool isTargetCdn = StringEndsWith(host, ".navercdn.com"_ns) ||
++                         StringEndsWith(host, ".pstatic.net"_ns) ||
++                         StringEndsWith(host, ".akamaized.net"_ns);
++      if (isTargetCdn && path.Find("480p") != kNotFound &&
++          path.Find(".m3u8") != kNotFound && path.Find("1080p") == kNotFound) {
++        nsAutoCString spec;
++        if (NS_SUCCEEDED(mURI->GetSpec(spec))) {
++          int32_t pos = spec.Find("480p");
++          if (pos != kNotFound) {
++            spec.Replace(pos, 4, "1080p"_ns);
++            nsCOMPtr<nsIURI> newURI;
++            if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), spec)) &&
++                newURI) {
++              mURI = newURI;
++              mURI->GetAsciiSpec(mSpec);
++            }
++          }
++        }
++      }
++    }
++  }
+   nsCOMPtr<nsIStreamListener> listener = aListener;
+   nsresult rv =
+       nsContentSecurityManager::doContentSecurityCheck(this, listener);

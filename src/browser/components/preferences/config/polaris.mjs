@@ -6,11 +6,17 @@ import { SettingGroupManager } from "chrome://browser/content/preferences/config
 
 Preferences.addAll([
   { id: "polaris.chzzk.direct_1080p.enabled", type: "bool" },
+  { id: "polaris.chzzk.skip_video_ads.enabled", type: "bool" },
 ]);
 
 Preferences.addSetting({
-  id: "polarisPlatformOverrideEnabled",
+  id: "polarisChzzkDirect1080p",
   pref: "polaris.chzzk.direct_1080p.enabled",
+});
+
+Preferences.addSetting({
+  id: "polarisChzzkSkipVideoAds",
+  pref: "polaris.chzzk.skip_video_ads.enabled",
 });
 
 SettingGroupManager.registerGroups({
@@ -19,8 +25,12 @@ SettingGroupManager.registerGroups({
     headingLevel: 2,
     items: [
       {
-        id: "polarisPlatformOverrideEnabled",
-        l10nId: "polaris-compat-platform-override",
+        id: "polarisChzzkDirect1080p",
+        l10nId: "polaris-chzzk-direct-1080p",
+      },
+      {
+        id: "polarisChzzkSkipVideoAds",
+        l10nId: "polaris-chzzk-skip-video-ads",
       },
     ],
   },

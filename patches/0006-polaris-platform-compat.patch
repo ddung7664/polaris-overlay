@@ -1,7 +1,7 @@
 diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 --- a/modules/libpref/init/all.js
 +++ b/modules/libpref/init/all.js
-@@ -4120,6 +4120,9 @@
+@@ -4120,6 +4120,10 @@
  pref("general.smoothScroll", true, sticky);
  
  // Trigger FOG's Artifact Build support on artifact builds.
@@ -9,8 +9,9 @@ diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
    pref("telemetry.fog.artifact_build", true);
  #endif
 +
-+// Polaris streaming HLS compatibility mode
++// Polaris CHZZK streaming & ad-skip toggles (default off)
 +pref("polaris.chzzk.direct_1080p.enabled", false);
++pref("polaris.chzzk.skip_video_ads.enabled", false);
 diff --git a/browser/modules/moz.build b/browser/modules/moz.build
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
@@ -36,7 +37,7 @@ diff --git a/browser/actors/moz.build b/browser/actors/moz.build
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
-@@ -699,7 +699,21 @@
+@@ -699,7 +699,20 @@
      messageManagerGroups: ["browsers"],
      allFrames: true,
    },
@@ -52,7 +53,6 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
 +
 +    matches: ["https://chzzk.naver.com/*"],
 +    allFrames: false,
-+    enablePreference: "polaris.chzzk.direct_1080p.enabled",
 +  },
 +
    Profiles: {

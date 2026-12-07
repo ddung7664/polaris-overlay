@@ -8,8 +8,12 @@ polaris-settings-header =
     .heading = Polaris
 
 polaris-compat-group =
-    .label = Web Compatibility & Streaming
+    .label = CHZZK Streaming & Playback
 
-polaris-compat-platform-override =
-    .label = Streaming web compatibility mode (use non-Windows platform profile)
-    .description = Redirects 480p HLS manifest (.m3u8) streams to 1080p and synchronizes player quality UI labels on live pages.
+polaris-chzzk-direct-1080p =
+    .label = Direct 1080p high-quality stream connection (CHZZK)
+    .description = Transparently rewrites matching HLS 480p manifest URIs to 1080p in the C++ network channel and syncs quality labels.
+
+polaris-chzzk-skip-video-ads =
+    .label = Auto-skip CHZZK pre-roll & mid-roll video ads
+    .description = Detects active player video ads without blocking ad SDK requests, seeks to the end, and triggers skip buttons.
