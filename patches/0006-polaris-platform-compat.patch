@@ -27,14 +27,14 @@ diff --git a/browser/modules/moz.build b/browser/modules/moz.build
 diff --git a/browser/actors/moz.build b/browser/actors/moz.build
 --- a/browser/actors/moz.build
 +++ b/browser/actors/moz.build
-@@ -118,6 +118,7 @@
-     "EncryptedMediaParent.sys.mjs",
-     "FormValidationChild.sys.mjs",
-     "FormValidationParent.sys.mjs",
+@@ -128,6 +128,7 @@
+     "PluginChild.sys.mjs",
+     "PluginParent.sys.mjs",
+     "PointerLockChild.sys.mjs",
+     "PointerLockParent.sys.mjs",
 +    "PolarisPlatformCompatChild.sys.mjs",
-     "LightweightThemeChild.sys.mjs",
-     "LinkHandlerChild.sys.mjs",
-     "LinkHandlerParent.sys.mjs",
+     "PromptParent.sys.mjs",
+     "RefreshBlockerChild.sys.mjs",
 diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
 --- a/browser/components/DesktopActorRegistry.sys.mjs
 +++ b/browser/components/DesktopActorRegistry.sys.mjs
