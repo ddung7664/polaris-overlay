@@ -1,8 +1,8 @@
 # Project Polaris (`polaris.exe`)
 
-**Polaris**는 스텔라이브(StelLive) 시청자와 팬덤을 위해 설계된 오픈소스 Windows(x86_64) 네이티브 데스크톱 브라우저입니다. Electron이나 WebView 래퍼가 아닌 **순수 Mozilla Gecko (`Firefox ESR`) 엔진 풀 빌드**를 기반으로 성능, 보안, 확장 프로그램 호환성을 모두 유지하면서 시청 편의 기능을 제공합니다.
+**Polaris**는 스텔라이브(StelLive) 시청자와 팬덤을 위해 설계된 오픈소스 Windows(x86_64) 네이티브 데스크톱 브라우저입니다. **순수 Mozilla Gecko (`Firefox ESR`) 엔진 풀 빌드**를 기반으로 브라우저 본연의 성능, 보안, 확장 프로그램 호환성을 유지하면서 시청 편의 기능을 제공합니다.
 
-**Polaris** is an open-source, native Windows (x86_64) desktop browser tailored for StelLive viewers and community members. Built as a **full native Mozilla Gecko (`Firefox ESR`) fork**—rather than an Electron or WebView wrapper—it preserves full browser performance, security, and WebExtension compatibility while adding dedicated viewing features.
+**Polaris** is an open-source, native Windows (x86_64) desktop browser tailored for StelLive viewers and community members. Built as a **full native Mozilla Gecko (`Firefox ESR`) fork**, it preserves full browser performance, security, and WebExtension compatibility while adding dedicated viewing features.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Planned Features / 스텔라이브 특화 기능 로드맵
 1. **Sidebar Live Hub / 사이드바 라이브 허브:** Real-time CHZZK & YouTube official channel on-air status, schedules, and notice feeds in the browser sidebar. / 치지직·유튜브 공식 채널 실시간 온에어 상태, 방송 일정 및 공지 피드 통합.
-2. **Local Same-Origin Follow Duration Widget / 로컬 인증 기반 팔로우 경과일 위젯:** Parses `followingSince` directly inside the browser's Same-Origin context without ever delegating Naver/CHZZK session cookies to external servers. / 외부 서버에 세션 쿠키를 위임하지 않고 브라우저 내부 Same-Origin 컨텍스트에서 안전하게 팔로우 경과일 표시.
+2. **Local Same-Origin Follow Duration Widget / 로컬 인증 기반 팔로우 경과일 위젯:** Reads `followingSince` directly inside the browser's local Same-Origin session to display follow duration. / 브라우저 내부의 로컬 Same-Origin 세션에서 직접 `followingSince` 정보를 읽어 팔로우 경과일을 표시.
 3. **Multi-View & Multi-PIP / 멀티뷰 & 다중 PIP:** Split-screen grid layouts and native multi-window Picture-in-Picture with chat overlay support for collaborative streams. / 합방 동시 시청을 위한 분할 화면 및 Gecko 순정 다중 PIP·채팅 오버레이 지원.
 4. **Custom Starlight Theme & New Tab / 전용 테마 & 커스텀 새 탭:** Polaris starlight dark theme and quick links to official channels, lounges, and fan cafes. / 북극성·스타라이트 콘셉트 다크 테마 및 공식 채널·라운지·팬카페 퀵 링크 제공.
 
