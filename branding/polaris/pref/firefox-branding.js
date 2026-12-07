@@ -37,5 +37,8 @@ pref("app.normandy.enabled", false);
 pref("app.shield.optoutstudies.enabled", false);
 pref("browser.discovery.enabled", false);
 
+// Default UI locale (Korean, falls back to en-US if ko pack is absent)
+pref("intl.locale.requested", "ko");
+
 // Developer console paste protection
 pref("devtools.selfxss.count", 5);

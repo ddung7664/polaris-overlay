@@ -62,6 +62,19 @@ find "$TARGET_BRANDING" -type d -empty -delete 2>/dev/null || true
 rm -rf "$STAGING_BRANDING"
 echo "  - Branding files updated: $updated_branding"
 
+L10N_KO_DIR="/e/polaris-build/state/l10n-central/ko"
+if [[ -d "$L10N_KO_DIR" ]] && [[ -d "$OVERLAY_DIR/branding/polaris/locales/ko" ]]; then
+  updated_ko=0
+  for ko_file in brand.ftl brand.properties; do
+    src_ko="$OVERLAY_DIR/branding/polaris/locales/ko/$ko_file"
+    dst_ko="$L10N_KO_DIR/browser/branding/polaris/$ko_file"
+    if [[ -f "$src_ko" ]] && copy_if_changed "$src_ko" "$dst_ko"; then
+      updated_ko=$((updated_ko + 1))
+    fi
+  done
+  echo "  - Korean branding l10n files updated: $updated_ko"
+fi
+
 echo "[2/4] Installing mozconfig..."
 if copy_if_changed "$OVERLAY_DIR/mozconfig" "$MOZILLA_SRC/mozconfig"; then
   echo "  - Updated mozconfig"
@@ -110,3 +123,5 @@ echo "  # Full / C++ / .ico changes:"
 echo "  ./mach build && ./mach package"
 echo "  # UI / SVG / PNG / WebExtension-only fast rebuild:"
 echo "  ./mach build faster && ./mach package"
+echo "  # Fast rebuild + Korean (ko) localization & installer:"
+echo "  ./mach build faster && ./mach package && ./mach build chrome-ko && ./mach build installers-ko"
