@@ -1,0 +1,25 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp
+*.log
+*.tmp
+tmp/
+
+# Local build & release artifacts
+dist/
+*.installer.exe
+*.zip
+SHA256SUMS
+
+# Local environment overrides & secrets
+*.local.ps1
+*.local.sh
+.env
+.env.*

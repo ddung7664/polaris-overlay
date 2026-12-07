@@ -1,0 +1,37 @@
+Project Polaris — Legal, Attribution & Trademark Notice
+=======================================================
+
+1. Upstream Attribution (Mozilla Gecko / Firefox ESR)
+-----------------------------------------------------
+Project Polaris is a derivative work built upon the Mozilla Gecko engine
+and Firefox ESR upstream source code, made available under the terms of
+the Mozilla Public License, Version 2.0 (MPL 2.0).
+
+All original Mozilla copyright notices, license headers, and the built-in
+`about:license` disclosures are preserved intact in the resulting builds.
+
+2. Independent Build & Mozilla Non-Affiliation
+----------------------------------------------
+Polaris is an independent open-source distribution maintained by ArenStudio.
+Polaris is NOT affiliated with, endorsed by, sponsored by, or officially
+supported by the Mozilla Foundation or Mozilla Corporation.
+
+3. Trademark Separation (MPL 2.0 Section 2.1 / 2.3)
+---------------------------------------------------
+"Firefox", "Mozilla", and their respective logos and visual assets are
+trademarks of the Mozilla Foundation. This project strips official Firefox
+trademarks, branding assets, and Mozilla-specific background service
+endpoints, replacing them with independent Polaris branding and identifiers.
+
+4. StelLive Fan Project Disclaimer
+----------------------------------
+Polaris is an unofficial fan-made desktop browser project created for
+StelLive viewers and community members. It is not officially affiliated
+with, produced by, or endorsed by StelLive (스텔라이브). All StelLive-related
+names, channels, and content remain the property of their respective owners.
+
+5. Source Code Availability (MPL 2.0 Section 3.2)
+-------------------------------------------------
+For any publicly distributed Polaris release executable, the corresponding
+`polaris-overlay` source code and tag are published at:
+  https://github.com/arenstudio/polaris-overlay

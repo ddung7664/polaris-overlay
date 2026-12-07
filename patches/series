@@ -1,0 +1,5 @@
+# Project Polaris Patch Series
+#
+# List .patch filenames (relative to patches/) in the exact order they should
+# be applied to E:\polaris-build\mozilla-source via `git apply` in scripts/prepare.sh.
+# Empty lines and lines starting with '#' are ignored.
