@@ -1,7 +1,7 @@
 diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 --- a/modules/libpref/init/all.js
 +++ b/modules/libpref/init/all.js
-@@ -4120,6 +4120,11 @@
+@@ -4120,6 +4120,12 @@
  pref("general.smoothScroll", true, sticky);
  
  // Trigger FOG's Artifact Build support on artifact builds.
@@ -13,6 +13,7 @@ diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 +pref("polaris.media.hls_uri_rewrite.enabled", false);
 +pref("polaris.media.hls_uri_rewrite.rules", "");
 +pref("polaris.media.preroll_skip.enabled", false);
++pref("polaris.media.ad_iframe_hosts", "");
 diff --git a/browser/modules/moz.build b/browser/modules/moz.build
 --- a/browser/modules/moz.build
 +++ b/browser/modules/moz.build
@@ -53,7 +54,7 @@ diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/component
 +    },
 +
 +    matches: ["*://*/*"],
-+    allFrames: false,
++    allFrames: true,
 +  },
 +
    Profiles: {
@@ -141,12 +142,12 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
 diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
 --- a/netwerk/protocol/http/nsHttpChannel.cpp
 +++ b/netwerk/protocol/http/nsHttpChannel.cpp
-@@ -7668,6 +7668,55 @@
+@@ -7684,7 +7684,64 @@
+            mLoadInfo->GetLoadingPrincipal() &&
+            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
+       "security flags in loadInfo but doContentSecurityCheck() not called");
  
-   AUTO_PROFILER_FLOW_MARKER("nsHttpChannel::AsyncOpen", NETWORK,
-                             Flow::FromPointer(this));
-+
-+  if (mURI &&
++  if (mURI && mLoadInfo &&
 +      Preferences::GetBool("polaris.media.hls_uri_rewrite.enabled", false)) {
 +    nsAutoCString rules;
 +    nsAutoCString host;
@@ -183,9 +184,17 @@ diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsH
 +              spec.Replace(pos, parts[1].Length(), parts[2]);
 +              nsCOMPtr<nsIURI> newURI;
 +              if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), spec)) &&
-+                  newURI) {
-+                mURI = newURI;
-+                mURI->GetAsciiSpec(mSpec);
++                  newURI && NS_SUCCEEDED(this->RedirectTo(newURI))) {
++                nsAutoCString origin;
++                if (NS_SUCCEEDED(mRequestHead.GetHeader(nsHttp::Origin, origin)) &&
++                    !origin.IsEmpty()) {
++                  (void)SetResponseHeader("Access-Control-Allow-Origin"_ns,
++                                          origin, false);
++                  (void)SetResponseHeader(
++                      "Access-Control-Allow-Credentials"_ns, "true"_ns, false);
++                  (void)SetResponseHeader("Access-Control-Max-Age"_ns, "0"_ns,
++                                          false);
++                }
 +              }
 +            }
 +          }
@@ -194,6 +203,7 @@ diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsH
 +      }
 +    }
 +  }
-   nsCOMPtr<nsIStreamListener> listener = aListener;
-   nsresult rv =
-       nsContentSecurityManager::doContentSecurityCheck(this, listener);
++
+   LOG(("nsHttpChannel::AsyncOpen [this=%p]\n", this));
+   mOpenerCallingScriptLocation = CallingScriptLocationString();
+   LogCallingScriptLocation(this, mOpenerCallingScriptLocation);
