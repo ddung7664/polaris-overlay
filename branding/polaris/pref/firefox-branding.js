@@ -43,5 +43,14 @@ pref("browser.discovery.enabled", false);
 // Default UI locale (Korean, falls back to en-US if ko pack is absent)
 pref("intl.locale.requested", "ko");
 
+// Firefox User-Agent compatibility (required for addons.mozilla.org & websites)
+pref("general.useragent.compatMode.firefox", true);
+
+// Zero AI Bloat (explicitly disable Mozilla ML / AI features)
+pref("browser.ml.enable", false);
+pref("browser.ml.chat.enabled", false);
+pref("browser.ml.linkPreview.enabled", false);
+pref("browser.tabs.groups.smart.enabled", false);
+
 // Developer console paste protection
 pref("devtools.selfxss.count", 5);
