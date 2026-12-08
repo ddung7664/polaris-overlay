@@ -8,7 +8,7 @@
 
 ## 1. Feature Roadmap / 주요 기능 로드맵
 
-1. **Sidebar Live Hub / 사이드바 라이브 허브:** Real-time streaming platform & YouTube official channel on-air status, schedules, and notice feeds in the browser sidebar. / 치지직·유튜브 공식 채널 실시간 온에어 상태, 방송 일정 및 공지 피드 통합.
+1. **Sidebar Live Hub / 사이드바 라이브 허브:** Real-time streaming platform & YouTube official channel on-air status, schedules, and notice feeds in the browser sidebar. / 스트리밍 플랫폼·유튜브 공식 채널 실시간 온에어 상태, 방송 일정 및 공지 피드 통합.
 2. **Local Same-Origin Follow Duration Widget / 로컬 인증 기반 팔로우 경과일 위젯:** Reads `followingSince` directly inside the browser's local Same-Origin session to display follow duration. / 브라우저 내부의 로컬 Same-Origin 세션에서 직접 `followingSince` 정보를 읽어 팔로우 경과일을 표시.
 3. **Multi-View & Multi-PIP / 멀티뷰 & 다중 PIP:** Split-screen grid layouts and native multi-window Picture-in-Picture with chat overlay support for collaborative streams. / 합방 동시 시청을 위한 분할 화면 및 Gecko 순정 다중 PIP·채팅 오버레이 지원.
 4. **Custom Starlight Theme & New Tab / 전용 테마 & 커스텀 새 탭:** Polaris starlight dark theme and quick links to official channels, lounges, and fan cafes. / 북극성·스타라이트 콘셉트 다크 테마 및 공식 채널·라운지·팬카페 퀵 링크 제공.

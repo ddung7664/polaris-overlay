@@ -57,7 +57,7 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 echo "[3/4] Scanning repository for residual restricted keywords..."
-if git grep -niI -E 'chzzk|navercdn|pstatic|akamaized|imasdk' -- . ':!scripts/release-public.sh'; then
+if git grep -niI -E 'chzzk|navercdn|pstatic|akamaized|imasdk|치지직|통나무' -- . ':!scripts/release-public.sh'; then
   echo "ERROR: Restricted keyword(s) found in sanitized branch! Aborting public push." >&2
   exit 1
 fi

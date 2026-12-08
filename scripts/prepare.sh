@@ -100,6 +100,77 @@ if [[ -d "$OVERLAY_DIR/src/browser" ]]; then
   echo "  - Overlay source files updated: $updated_src"
 fi
 
+PY_BIN="$(command -v python3 || command -v python || true)"
+if [[ -z "$PY_BIN" ]]; then
+  echo "ERROR: Python 3 is required to unpack built-in extension package." >&2
+  exit 1
+fi
+
+UBLOCK_DIR="$MOZILLA_SRC/browser/extensions/ublock0"
+UBLOCK_EXT_DIR="$UBLOCK_DIR/extension"
+UBLOCK_XPI="$TMPDIR/ublock0.xpi"
+UBLOCK_MANIFEST="$UBLOCK_EXT_DIR/manifest.json"
+UBLOCK_URL="https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+
+echo "[1c/4] Preparing built-in content blocker package..."
+UBLOCK_VAPI="$UBLOCK_EXT_DIR/js/vapi-background.js"
+need_ublock_extract=1
+if [[ -f "$UBLOCK_MANIFEST" ]] && [[ -f "$UBLOCK_VAPI" ]] && "$PY_BIN" - "$UBLOCK_MANIFEST" "$UBLOCK_VAPI" <<'PY' >/dev/null 2>&1
+import json, sys
+data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+vapi = open(sys.argv[2], "r", encoding="utf-8").read()
+sys.exit(0 if data.get("hidden") is True and "browser_action" not in data and "_execute_browser_action" not in data.get("commands", {}) and "browser_action?.default_title" in vapi and "vAPI.browserAction || {}" in vapi and "browser.browserAction?.onClicked" in vapi else 1)
+PY
+then
+  need_ublock_extract=0
+fi
+
+if [[ "$need_ublock_extract" -eq 1 ]]; then
+  if [[ ! -s "$UBLOCK_XPI" ]]; then
+    echo "  - Downloading latest Firefox package to $UBLOCK_XPI..."
+    curl -fsSL -L -o "$UBLOCK_XPI" "$UBLOCK_URL"
+  fi
+  rm -rf "$UBLOCK_EXT_DIR"
+  mkdir -p "$UBLOCK_EXT_DIR"
+  "$PY_BIN" - "$UBLOCK_XPI" "$UBLOCK_EXT_DIR" <<'PY'
+import json, os, shutil, sys, zipfile
+xpi_path, ext_dir = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(xpi_path, "r") as zf:
+    zf.extractall(ext_dir)
+meta_inf = os.path.join(ext_dir, "META-INF")
+if os.path.isdir(meta_inf):
+    shutil.rmtree(meta_inf)
+manifest_path = os.path.join(ext_dir, "manifest.json")
+with open(manifest_path, "r", encoding="utf-8") as f:
+    manifest = json.load(f)
+manifest["hidden"] = True
+manifest.pop("browser_action", None)
+manifest.get("commands", {}).pop("_execute_browser_action", None)
+with open(manifest_path, "w", encoding="utf-8") as f:
+    json.dump(manifest, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+vapi_path = os.path.join(ext_dir, "js", "vapi-background.js")
+if os.path.isfile(vapi_path):
+    with open(vapi_path, "r", encoding="utf-8") as f:
+        vapi_src = f.read()
+    vapi_src = vapi_src.replace(
+        "const browserAction = vAPI.browserAction;",
+        "const browserAction = vAPI.browserAction || {};",
+    ).replace(
+        "browser.runtime.getManifest().browser_action.default_title",
+        "(browser.runtime.getManifest().browser_action?.default_title || 'Polaris')",
+    ).replace(
+        "browser.browserAction.onClicked.addListener(",
+        "browser.browserAction?.onClicked?.addListener(",
+    )
+    with open(vapi_path, "w", encoding="utf-8") as f:
+        f.write(vapi_src)
+PY
+  echo "  - Extracted and configured hidden built-in package in $UBLOCK_EXT_DIR"
+else
+  echo "  - Built-in package already prepared (hidden=true)"
+fi
+
 echo "[2/4] Installing mozconfig..."
 if copy_if_changed "$OVERLAY_DIR/mozconfig" "$MOZILLA_SRC/mozconfig"; then
   echo "  - Updated mozconfig"
@@ -108,7 +179,9 @@ else
 fi
 
 echo "[3/4] Installing enterprise policies.json..."
-if copy_if_changed "$OVERLAY_DIR/policies/policies.json" "$MOZILLA_SRC/browser/app/distribution/policies.json"; then
+if [[ "$preset_applied" -eq 1 ]]; then
+  echo "  - Preserved policies.json (preset already applied)"
+elif copy_if_changed "$OVERLAY_DIR/policies/policies.json" "$MOZILLA_SRC/browser/app/distribution/policies.json"; then
   echo "  - Updated policies.json"
 else
   echo "  - Unchanged policies.json (mtime preserved)"
@@ -127,6 +200,11 @@ if [[ -f "$SERIES_FILE" ]]; then
     if [[ ! -f "$PATCH_PATH" ]]; then
       echo "ERROR: Patch listed in series not found: $PATCH_PATH" >&2
       exit 1
+    fi
+
+    if [[ "$line" == 0008-* ]] && [[ "$preset_applied" -eq 1 ]]; then
+      echo "  - Already applied (via preset): $line"
+      continue
     fi
 
     if git -C "$MOZILLA_SRC" apply --reverse --check "$PATCH_PATH" >/dev/null 2>&1; then

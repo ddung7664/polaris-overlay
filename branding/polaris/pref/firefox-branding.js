@@ -54,3 +54,7 @@ pref("browser.tabs.groups.smart.enabled", false);
 
 // Developer console paste protection
 pref("devtools.selfxss.count", 5);
+
+// Ensure Web Picture-in-Picture & Document Picture-in-Picture APIs are enabled
+pref("dom.media-pip.enabled", true);
+pref("dom.documentpip.enabled", true);

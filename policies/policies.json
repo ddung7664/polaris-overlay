@@ -50,6 +50,27 @@
     "SupportMenu": {
       "Title": "Polaris GitHub",
       "URL": "https://github.com/ddung7664/polaris-overlay"
+    },
+    "3rdparty": {
+      "Extensions": {
+        "uBlock0@raymondhill.net": {
+          "toOverwrite": {
+            "filterLists": [
+              "user-filters",
+              "ublock-filters",
+              "ublock-badware",
+              "ublock-privacy",
+              "ublock-quick-fixes",
+              "ublock-unbreak",
+              "easylist",
+              "easyprivacy",
+              "urlhaus-1",
+              "plowe-0",
+              "KOR-1"
+            ]
+          }
+        }
+      }
     }
   }
 }

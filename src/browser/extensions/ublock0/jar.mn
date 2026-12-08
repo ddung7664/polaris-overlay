@@ -1,0 +1,5 @@
+# Copyright (C) 2026 ArenStudio (Project Polaris)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+browser.jar:
+    builtin-addons/ublock0/ (extension/**)

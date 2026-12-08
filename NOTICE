@@ -31,14 +31,25 @@ trademarks of the Mozilla Foundation. This project strips official Firefox
 trademarks, branding assets, and Mozilla-specific background service
 endpoints, replacing them with independent Polaris branding and identifiers.
 
-4. StelLive Fan Project Disclaimer
+4. Project Polaris & ArenStudio Branding Rights (GPLv3 Section 7(e))
+--------------------------------------------------------------------
+"Polaris", "Project Polaris", "ArenStudio", and the Project Polaris logos,
+icons, wordmarks, and branding assets under `branding/polaris/` are the
+property of ArenStudio. While the source code is licensed under GPL-3.0-or-later
+(and MPL 2.0 for upstream/derived files), neither license grants permission to
+use the Polaris or ArenStudio names, logos, or visual branding in modified,
+unofficial, or third-party redistributed builds. Forks and modified
+redistributions must replace Polaris branding and identifiers with their own
+distinct name and artwork.
+
+5. StelLive Fan Project Disclaimer
 ----------------------------------
 Polaris is an unofficial fan-made desktop browser project created for
 StelLive viewers and community members. It is not officially affiliated
 with, produced by, or endorsed by StelLive (스텔라이브). All StelLive-related
 names, channels, and content remain the property of their respective owners.
 
-5. Source Code Availability (GPLv3 / MPL 2.0 Section 3.2)
+6. Source Code Availability (GPLv3 / MPL 2.0 Section 3.2)
 ---------------------------------------------------------
 For any publicly distributed Polaris release executable, the corresponding
 `polaris-overlay` source code and tag are published at:
