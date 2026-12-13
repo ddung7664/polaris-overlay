@@ -1,0 +1,29 @@
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -468,7 +468,7 @@
+   polaris: {
+     l10nId: "polaris-settings-header",
+     iconSrc: "chrome://branding/content/icon16.png",
+-    groupIds: ["polarisContentProtection", "polarisSonar", "polarisCompat"],
++    groupIds: ["polarisContentProtection", "polarisSonar", "polarisCompat"],
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,
+   },
++  polarisMediaRules: {
++    parent: "polaris",
++    l10nId: "polaris-media-rules-subpage-header",
++    groupIds: ["polarisMediaRules"],
++    module: "chrome://browser/content/preferences/config/polaris.mjs",
++    visible: () => true,
++  },
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -47,5 +47,6 @@
+   <link rel="localization" href="browser/preferences/preferences.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris-sonar.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris-rules.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <link rel="localization" href="toolkit/firefoxlabs/features.ftl"/>

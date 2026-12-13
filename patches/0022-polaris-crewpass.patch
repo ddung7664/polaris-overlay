@@ -1,0 +1,90 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2226,9 +2226,10 @@ pref("sidebar.new-sidebar.has-used", false);
+ pref("sidebar.history.sortOption", "date");
+ pref("sidebar.updatedBookmarks.enabled", false);
+ 
+-// Polaris Lighthouse & Logbook sidebars
++// Polaris Lighthouse, Logbook & CrewPass sidebars
+ pref("sidebar.revamp", true);
+ pref("polaris.sidebar.lighthouse.enabled", true);
+ pref("polaris.sidebar.logbook.enabled", true);
++pref("polaris.sidebar.crewpass.enabled", true);
+ pref("polaris.lighthouse.bookmarks", "[]");
+ pref("sidebar.openTabsPanel.enabled", false);
+ 
+diff --git a/browser/components/sidebar/SidebarManager.sys.mjs b/browser/components/sidebar/SidebarManager.sys.mjs
+--- a/browser/components/sidebar/SidebarManager.sys.mjs
++++ b/browser/components/sidebar/SidebarManager.sys.mjs
+@@ -16,7 +16,7 @@ const PINNED_PROMO_PREF = "sidebar.verticalTabs.dragToPinPromo.dismissed";
+ // ensure your feature flag is enabled at the same time you do this and that its the same value as
+ // what you added to .
+ const DEFAULT_LAUNCHER_TOOLS =
+-  "history,bookmarks,opentabs,lighthouse,logbook";
++  "history,bookmarks,opentabs,lighthouse,logbook,crewpass";
+ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
+diff --git a/browser/components/sidebar/browser-sidebar.js b/browser/components/sidebar/browser-sidebar.js
+--- a/browser/components/sidebar/browser-sidebar.js
++++ b/browser/components/sidebar/browser-sidebar.js
+@@ -22,6 +22,7 @@ const toolsNameMap = {
+   viewCPMSidebar: "passwords",
+   viewPolarisLighthouseSidebar: "lighthouse",
+   viewPolarisLogbookSidebar: "logbook",
++  viewPolarisCrewPassSidebar: "crewpass",
+ };
+ const EXPAND_ON_HOVER_DEBOUNCE_TIMEOUT_MS = 1000;
+ const LAUNCHER_SPLITTER_WIDTH = 4;
+@@ -294,6 +295,20 @@ var SidebarController = {
+       }
+     );
+ 
++    this.registerPrefSidebar(
++      "polaris.sidebar.crewpass.enabled",
++      "viewPolarisCrewPassSidebar",
++      {
++        name: "crewpass",
++        elementId: "sidebar-switcher-polaris-crewpass",
++        url: "chrome://browser/content/sidebar/sidebar-crewpass.html",
++        menuId: "menu_polarisCrewPassSidebar",
++        menuL10nId: "polaris-sidebar-menu-crewpass",
++        revampL10nId: "sidebar-menu-polaris-crewpass-label",
++        iconUrl: "chrome://browser/content/sidebar/polaris-crewpass.svg",
++      }
++    );
++
+     return this._sidebars;
+   },
+ 
+diff --git a/browser/components/sidebar/jar.mn b/browser/components/sidebar/jar.mn
+--- a/browser/components/sidebar/jar.mn
++++ b/browser/components/sidebar/jar.mn
+@@ -34,9 +34,12 @@ browser.jar:
+     content/browser/sidebar/sidebar.css
+     content/browser/sidebar/polaris-lighthouse.svg
+     content/browser/sidebar/polaris-logbook.svg
++    content/browser/sidebar/polaris-crewpass.svg
+     content/browser/sidebar/polaris-sidebar.css
+     content/browser/sidebar/polaris-bridge.css
+     content/browser/sidebar/sidebar-lighthouse.html
+     content/browser/sidebar/sidebar-lighthouse.mjs
+     content/browser/sidebar/sidebar-logbook.html
+     content/browser/sidebar/sidebar-logbook.mjs
++    content/browser/sidebar/sidebar-crewpass.html
++    content/browser/sidebar/sidebar-crewpass.mjs
+diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
+--- a/browser/components/sidebar/sidebar-main.mjs
++++ b/browser/components/sidebar/sidebar-main.mjs
+@@ -104,6 +104,10 @@ export default class SidebarMain extends MozLitElement {
+       openl10nId: "sidebar-menu-open-polaris-logbook-tooltip",
+       close10nId: "sidebar-menu-close-polaris-logbook-tooltip",
+     },
++    viewPolarisCrewPassSidebar: {
++      openl10nId: "sidebar-menu-open-polaris-crewpass-tooltip",
++      close10nId: "sidebar-menu-close-polaris-crewpass-tooltip",
++    },
+   };
+ 
+   connectedCallback() {

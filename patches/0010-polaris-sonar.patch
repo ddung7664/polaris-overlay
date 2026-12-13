@@ -1,0 +1,68 @@
+diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
+index 7b2334f26f..4e9fe07deb 100644
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -51,6 +51,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   PlacesBrowserStartup:
+     "moz-src:///browser/components/places/PlacesBrowserStartup.sys.mjs",
+   PolarisMediaOptimizer: "resource:///modules/PolarisMediaOptimizer.sys.mjs",
++  PolarisSonar: "resource:///modules/PolarisSonar.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ProfileDataUpgrader:
+     "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
+@@ -415,6 +416,7 @@ BrowserGlue.prototype = {
+     }
+ 
+     lazy.PolarisMediaOptimizer.init();
++    lazy.PolarisSonar.init();
+ 
+     lazy.BrowserUtils.callModulesFromCategory({
+       categoryName: "browser-before-ui-startup",
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+index 8c43d2958d..2f76db9773 100644
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -133,6 +133,7 @@ EXTRA_JS_MODULES += [
+     "PermissionPromptTargeting.sys.mjs",
+     "PermissionUI.sys.mjs",
+     "PolarisMediaOptimizer.sys.mjs",
++    "PolarisSonar.sys.mjs",
+     "PopupAndRedirectBlockerObserver.sys.mjs",
+     "ProcessHangMonitor.sys.mjs",
+     "ReducedProtectionNotification.sys.mjs",
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -468,7 +468,7 @@
+   polaris: {
+     l10nId: "polaris-settings-header",
+     iconSrc: "chrome://branding/content/icon16.png",
+-    groupIds: ["polarisContentProtection", "polarisCompat"],
++    groupIds: ["polarisContentProtection", "polarisSonar", "polarisCompat"],
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,
+   },
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -46,5 +46,6 @@
+   <link rel="localization" href="browser/preferences/moreFromMozilla.ftl"/>
+   <link rel="localization" href="browser/preferences/preferences.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris-sonar.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <link rel="localization" href="toolkit/firefoxlabs/features.ftl"/>
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index 2e28bf0822..dca10e44d0 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4134,3 +4134,9 @@ pref("polaris.media.error_autoreload.enabled", false);
+ pref("polaris.media.auto_reward_click.enabled", false);
+ pref("polaris.media.site_hooks.config", "{}");
+ pref("polaris.media.media_block_rules", "[]");
++
++// Polaris Sonar
++pref("polaris.sonar.enabled", true);
++pref("polaris.sonar.poll_interval_sec", 60);
++pref("polaris.sonar.notify_on_live", true);
++pref("polaris.sonar.schedule_api_url", "https://stellight.fans/api/v1");

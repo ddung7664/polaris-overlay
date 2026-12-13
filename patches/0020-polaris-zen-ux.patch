@@ -1,0 +1,8 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2234,4 +2234,5 @@
+ // Polaris Bridge (Layout, Vertical Tabs & Zen-inspired Chrome)
+ pref("polaris.bridge.zen_chrome.enabled", true);
+ pref("polaris.bridge.compact_toolbar.enabled", false);
++pref("polaris.bridge.floating_urlbar.enabled", true);

@@ -1,0 +1,869 @@
+/* Copyright (C) 2026 ArenStudio (Project Polaris)
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+:host {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.polaris-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+
+.polaris-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+
+.polaris-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.polaris-panel-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, #6366f1 14%, transparent);
+  color: light-dark(#4f46e5, #a5b4fc);
+  flex-shrink: 0;
+}
+
+.polaris-panel-icon img {
+  width: 15px;
+  height: 15px;
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+.polaris-panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polaris-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-inline-end: 6px;
+  scrollbar-width: thin;
+}
+
+.polaris-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.polaris-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.polaris-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.polaris-section-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-color-deemphasized);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.polaris-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--sidebar-box-background);
+  border: 1px solid var(--sidebar-box-border-color);
+  color: var(--text-color);
+}
+
+.polaris-badge--live {
+  background: color-mix(in srgb, #ef4444 13%, transparent);
+  border-color: color-mix(in srgb, #ef4444 35%, transparent);
+  color: light-dark(#dc2626, #fca5a5);
+}
+
+.polaris-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.polaris-dot--live {
+  background: #ef4444;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 25%, transparent);
+}
+
+.polaris-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.polaris-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px 9px 14px;
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--accent-color, #867dda) 11%,
+    var(--background-color-box, #ffffff)
+  );
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--accent-color, #867dda) 38%,
+      transparent
+    );
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  overflow: hidden;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 120ms ease,
+    box-shadow 140ms ease;
+}
+
+.polaris-card:hover {
+  background: color-mix(
+    in srgb,
+    var(--accent-color, #867dda) 18%,
+    var(--background-color-box, #ffffff)
+  );
+  border-color: color-mix(in srgb, var(--accent-color, #867dda) 70%, transparent);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.polaris-card:active {
+  transform: translateY(0);
+}
+
+.polaris-card:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+.polaris-avatar-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 3px;
+  background: var(--accent-color, #867dda);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-color, #867dda) 45%, transparent);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.polaris-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--background-color-box);
+}
+
+.polaris-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-color-box);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-color, #867dda);
+}
+
+.polaris-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent-color, #867dda);
+}
+
+.polaris-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.polaris-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.polaris-card-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polaris-card-meta {
+  font-size: 11px;
+  color: var(--text-color-deemphasized);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.polaris-card-title {
+  font-size: 12px;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.polaris-card-title--full {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.polaris-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.polaris-card-stats {
+  margin-inline-start: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  text-align: end;
+}
+
+.polaris-card-sub {
+  font-size: 11px;
+  color: var(--text-color-deemphasized);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polaris-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.09));
+  color: var(--text-color-deemphasized);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polaris-tag--chzzk {
+  background: color-mix(in srgb, #00ffa3 16%, transparent);
+  color: light-dark(#008a57, #34d399);
+  font-weight: 600;
+}
+
+.polaris-tag--youtube {
+  background: color-mix(in srgb, #ef4444 13%, transparent);
+  color: light-dark(#dc2626, #f87171);
+  font-weight: 600;
+}
+
+.polaris-empty {
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: var(--sidebar-box-background);
+  border: 1px dashed var(--sidebar-box-border-color);
+  font-size: 12px;
+  color: var(--text-color-deemphasized);
+  text-align: center;
+}
+
+.polaris-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.polaris-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.05));
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.polaris-chip:hover {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.1));
+  transform: translateY(-1px);
+}
+
+.polaris-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.polaris-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.06));
+  color: inherit;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.polaris-btn:hover {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.12));
+}
+
+.polaris-btn--primary {
+  background: var(--button-background-color-primary);
+  color: var(--button-text-color-primary);
+  border-color: transparent;
+}
+
+.polaris-btn--primary:hover {
+  background: var(--button-background-color-primary-hover);
+}
+
+.polaris-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--sidebar-box-background);
+  border: 1px solid var(--sidebar-box-border-color);
+}
+
+.polaris-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--sidebar-box-border-color);
+  background: var(--background-color-box);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.polaris-bookmark-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.polaris-bookmark-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.05));
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 120ms ease;
+}
+
+.polaris-bookmark-link:hover {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.09));
+}
+
+.polaris-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.05));
+}
+
+.polaris-tab {
+  flex: 1;
+  padding: 5px 6px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-color-deemphasized);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.polaris-tab:hover {
+  color: inherit;
+}
+
+.polaris-tab[aria-selected="true"] {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.12));
+  color: inherit;
+  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.25));
+}
+
+.polaris-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06));
+  gap: 2px;
+}
+
+.polaris-segmented-btn {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-color-deemphasized);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.polaris-segmented-btn[aria-pressed="true"] {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.14));
+  color: inherit;
+  box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.25));
+}
+
+/* CrewPass */
+.polaris-crew-card,
+.polaris-crew-login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    #6366f1 10%,
+    var(--background-color-box, #ffffff)
+  );
+  border: 1px solid color-mix(in srgb, #6366f1 28%, transparent);
+}
+
+.polaris-crew-login-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.polaris-crew-login-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-crew-login-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.polaris-crew-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.polaris-crew-card-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.polaris-crew-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.polaris-crew-live-pill {
+  font-size: 11px;
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-crew-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.polaris-crew-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  background: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.05));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.polaris-crew-stat:hover {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.11));
+}
+
+.polaris-crew-stat-val {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.polaris-crew-stat-lbl {
+  font-size: 10.5px;
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-crew-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.polaris-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: light-dark(#4f46e5, #a5b4fc);
+  cursor: pointer;
+}
+
+.polaris-link-btn:hover {
+  text-decoration: underline;
+}
+
+.polaris-card-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.polaris-card-time {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  color: var(--text-color-deemphasized);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.polaris-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.polaris-pill-live {
+  background: color-mix(in srgb, #ef4444 16%, transparent);
+  color: light-dark(#dc2626, #fca5a5);
+}
+
+.polaris-pill-stellive {
+  background: color-mix(in srgb, var(--accent-color, #867dda) 18%, transparent);
+  color: inherit;
+}
+
+.polaris-pill-sub {
+  background: color-mix(in srgb, #10b981 16%, transparent);
+  color: light-dark(#047857, #6ee7b7);
+}
+
+.polaris-pill-kind-live {
+  background: color-mix(in srgb, #ef4444 15%, transparent);
+  color: light-dark(#dc2626, #fca5a5);
+}
+
+.polaris-pill-kind-vod {
+  background: color-mix(in srgb, #3b82f6 15%, transparent);
+  color: light-dark(#1d4ed8, #93c5fd);
+}
+
+.polaris-pill-kind-clip {
+  background: color-mix(in srgb, #a855f7 15%, transparent);
+  color: light-dark(#7e22ce, #d8b4fe);
+}
+
+.polaris-pill-kind-sonar {
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  color: light-dark(#b45309, #fcd34d);
+}
+
+.polaris-pill-kind-channel {
+  background: var(--sidebar-box-background);
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-color-deemphasized);
+  cursor: pointer;
+}
+
+.polaris-icon-btn:hover {
+  background: var(--sidebar-box-background);
+  color: inherit;
+}
+
+.polaris-icon-btn.is-spinning svg {
+  animation: polaris-spin 0.8s linear infinite;
+}
+
+@keyframes polaris-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.polaris-avatar-wrap.is-lg {
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+}
+
+.polaris-crew-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--accent-color, #867dda) 8%,
+    var(--background-color-box, #ffffff)
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--accent-color, #867dda) 35%, transparent);
+}
+
+.polaris-crew-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.polaris-crew-detail-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-color, #867dda) 18%, transparent);
+}
+
+.polaris-crew-detail-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sidebar-box-border-color);
+}
+
+.polaris-crew-detail-name {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.polaris-crew-detail-en {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-crew-detail-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-color-deemphasized);
+}
+
+.polaris-crew-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sidebar-box-border-color);
+}
+
+.polaris-crew-detail-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-color-deemphasized);
+  letter-spacing: 0.02em;
+}
+
+.polaris-crew-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.polaris-crew-kv.is-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.polaris-crew-k {
+  color: var(--text-color-deemphasized);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.polaris-crew-v {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.polaris-crew-v.is-accent {
+  color: var(--accent-color, #6366f1);
+}
+
+.polaris-crew-recent-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.polaris-crew-recent-link:hover {
+  text-decoration: underline;
+}
+
+.polaris-crew-detail-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}

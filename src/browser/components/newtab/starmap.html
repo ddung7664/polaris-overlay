@@ -1,0 +1,35 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src resource: chrome:; connect-src https: http: resource: chrome:; style-src 'unsafe-inline' resource: chrome:; object-src 'none'; img-src https: http: data: blob: chrome: resource: moz-icon: page-icon:; media-src blob: chrome: resource:;"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title data-l10n-id="polaris-starmap-title"></title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="chrome://branding/content/icon32.png"
+    />
+    <link rel="localization" href="branding/brand.ftl" />
+    <link rel="localization" href="browser/polaris-starmap.ftl" />
+    <link
+      rel="stylesheet"
+      href="chrome://browser/content/newtab/starmap.css"
+    />
+    <script src="chrome://browser/content/contentTheme.js"></script>
+    <script
+      type="module"
+      src="chrome://browser/content/newtab/starmap.mjs"
+    ></script>
+  </head>
+
+  <body>
+    <polaris-starmap></polaris-starmap>
+  </body>
+</html>

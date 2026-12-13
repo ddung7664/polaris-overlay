@@ -1,0 +1,66 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2230,5 +2230,9 @@
+ pref("polaris.sidebar.logbook.enabled", true);
+ pref("polaris.lighthouse.bookmarks", "[]");
+ pref("sidebar.openTabsPanel.enabled", false);
+ 
++// Polaris Bridge (Layout, Vertical Tabs & Zen-inspired Chrome)
++pref("polaris.bridge.zen_chrome.enabled", true);
++pref("polaris.bridge.compact_toolbar.enabled", false);
++
+ pref("sidebar.notification.badge.aichat", false);
+diff --git a/browser/base/content/browser.xhtml b/browser/base/content/browser.xhtml
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -39,5 +39,9 @@
+     href="chrome://browser/content/usercontext/usercontext.css"
+   />
+   <link rel="stylesheet" href="chrome://browser/skin/" />
++  <link
++    rel="stylesheet"
++    href="chrome://browser/content/sidebar/polaris-bridge.css"
++  />
+ 
+   <link rel="stylesheet" href="chrome://browser/skin/controlcenter/panel.css" />
+diff --git a/browser/components/sidebar/jar.mn b/browser/components/sidebar/jar.mn
+--- a/browser/components/sidebar/jar.mn
++++ b/browser/components/sidebar/jar.mn
+@@ -35,5 +35,6 @@
+     content/browser/sidebar/polaris-lighthouse.svg
+     content/browser/sidebar/polaris-logbook.svg
+     content/browser/sidebar/polaris-sidebar.css
++    content/browser/sidebar/polaris-bridge.css
+     content/browser/sidebar/sidebar-lighthouse.html
+     content/browser/sidebar/sidebar-lighthouse.mjs
+diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+--- a/browser/components/preferences/jar.mn
++++ b/browser/components/preferences/jar.mn
+@@ -20,5 +20,6 @@
+    content/browser/preferences/more-from-mozilla-qr-code-simple.svg
+    content/browser/preferences/browser-layout-horizontal.svg
+    content/browser/preferences/browser-layout-vertical.svg
++   content/browser/preferences/polaris-layout-compact.svg
+    content/browser/preferences/web-appearance-dark.svg
+    content/browser/preferences/web-appearance-light.svg
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -47,5 +47,6 @@
+   <link rel="localization" href="browser/preferences/preferences.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris-bridge.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris-sonar.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris-rules.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -469,5 +469,5 @@
+     l10nId: "polaris-settings-header",
+     iconSrc: "chrome://branding/content/icon16.png",
+-    groupIds: ["polarisContentProtection", "polarisSonar", "polarisCompat"],
++    groupIds: ["polarisBridge", "polarisContentProtection", "polarisSonar", "polarisCompat"],
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,

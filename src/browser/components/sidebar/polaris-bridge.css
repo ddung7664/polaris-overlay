@@ -1,0 +1,80 @@
+/* Copyright (C) 2026 ArenStudio (Project Polaris)
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+/* Polaris Bridge: Zen-inspired vertical tabs, framed viewport, and compact toolbar */
+
+/* Hide Firefox View button from tab strip */
+#firefox-view-button {
+  display: none !important;
+}
+
+@media -moz-pref("polaris.bridge.zen_chrome.enabled") {
+  /* Framed viewport with subtle breathing room around the content area */
+  @media -moz-pref("sidebar.revamp") and -moz-pref("sidebar.revamp.round-content-area") {
+    :root:not([inDOMFullscreen]) #tabbrowser-tabbox[sidebar-shown] .browserContainer {
+      border-radius: 10px;
+      outline: 1px solid var(--chrome-content-separator-color);
+      box-shadow: 0 2px 10px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.28));
+    }
+
+    :root:not([inDOMFullscreen]) #tabbrowser-tabbox[sidebar-shown] {
+      padding-block-end: 6px;
+      @media -moz-pref("sidebar.position_start") {
+        padding-inline-end: 6px;
+      }
+      @media not -moz-pref("sidebar.position_start") {
+        padding-inline-start: 6px;
+      }
+    }
+  }
+
+  /* Refined vertical tabs spacing and active-tab elevation */
+  @media -moz-pref("sidebar.verticalTabs") {
+    #tabbrowser-tabs[orient="vertical"] .tab-background {
+      border-radius: 8px;
+      transition: background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background {
+      box-shadow: 0 1px 4px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.35));
+    }
+  }
+
+  /* Smooth floating shadow when expand-on-hover is active */
+  :root[sidebar-expand-on-hover] #sidebar-container:is(
+      [sidebar-launcher-expanded],
+      [sidebar-ongoing-animations]:not([sidebar-launcher-expanded])
+    ) {
+    box-shadow: 0 8px 24px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.42));
+  }
+
+  /* Vertical tabs: cleaner close button reveal on hover */
+  @media -moz-pref("sidebar.verticalTabs") {
+    #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not(:hover, [selected]) .tab-close-button {
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+    #tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is(:hover, [selected]) .tab-close-button {
+      opacity: 1;
+    }
+  }
+
+  /* Split view panes: Zen-style rounded separation */
+  .split-view-panel-active {
+    border-radius: 10px;
+    overflow: clip;
+  }
+}
+
+/* Zen-inspired subtle URL bar elevation (stays cleanly anchored in toolbar) */
+@media -moz-pref("polaris.bridge.floating_urlbar.enabled") {
+  #urlbar[breakout-extend] > .urlbar-background {
+    border-radius: 12px !important;
+    box-shadow: 0 18px 44px light-dark(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.6)) !important;
+    outline: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14)) !important;
+  }
+
+  .urlbarView-row {
+    border-radius: 8px;
+  }
+}
