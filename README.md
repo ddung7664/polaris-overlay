@@ -1,6 +1,8 @@
+![Project Polaris](assets/banner.jpg)
+
 # Project Polaris (`polaris.exe`)
 
-**Polaris**는 스텔라이브(StelLive) 시청자와 팬덤을 위해 설계된 오픈소스 Windows(x86_64) 네이티브 데스크톱 브라우저입니다. **순수 Mozilla Gecko 엔진 풀 빌드**를 기반으로 브라우저 본연의 성능, 보안, 확장 프로그램 호환성을 유지하면서 시청 편의 기능과 프라이버시 중심 기본값을 제공합니다.
+**Polaris**는 스텔라이브(StelLive) 시청자와 팬덤을 위해 설계된 오픈소스 Windows(x86_64) 네이티브 데스크톱 브라우저입니다. **순수 Mozilla Gecko (`Firefox ESR 153`) 엔진 풀 빌드**를 기반으로 브라우저 본연의 성능, 보안, 확장 프로그램 호환성을 유지하면서 시청 편의 기능과 프라이버시 중심 기본값을 제공합니다.
 
 **Polaris** is an open-source, native Windows (x86_64) desktop browser tailored for StelLive viewers and community members. Built as a **full native Mozilla Gecko (`Firefox ESR 153`) fork**, it preserves full browser performance, security, and WebExtension compatibility while adding dedicated viewing features and privacy-first defaults.
 
