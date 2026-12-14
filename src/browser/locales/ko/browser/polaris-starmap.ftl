@@ -1,0 +1,86 @@
+# Copyright (C) 2026 ArenStudio (Project Polaris)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+polaris-starmap-title = 새 탭
+polaris-starmap-search-placeholder = { $engine } 검색 또는 주소 입력
+polaris-starmap-search-submit = 검색
+polaris-starmap-search-engine-label =
+    .title = 검색 엔진 변경
+
+polaris-starmap-shortcuts-heading = 즐겨찾기
+polaris-starmap-shortcut-add = 바로가기 추가
+polaris-starmap-shortcut-edit =
+    .title = 수정
+polaris-starmap-shortcut-delete =
+    .title = 삭제
+polaris-starmap-shortcut-modal-add = 바로가기 추가
+polaris-starmap-shortcut-modal-edit = 바로가기 수정
+polaris-starmap-shortcut-name-label = 이름
+polaris-starmap-shortcut-name-placeholder = 예: 치지직
+polaris-starmap-shortcut-url-label = 주소 (URL)
+polaris-starmap-shortcut-url-placeholder = https://chzzk.naver.com
+polaris-starmap-shortcut-save = 저장
+polaris-starmap-shortcut-cancel = 취소
+
+polaris-starmap-sonar-live-heading = 현재 방송 중
+polaris-starmap-sonar-live-empty = 현재 방송 중인 멤버가 없습니다.
+polaris-starmap-sonar-live-badge = LIVE
+polaris-starmap-sonar-viewers = { $count }명 시청
+polaris-starmap-sonar-elapsed-hm = { $hours }시간 { $mins }분
+polaris-starmap-sonar-elapsed-m = { $mins }분
+polaris-starmap-sonar-schedule-heading = 오늘의 일정
+polaris-starmap-sonar-schedule-empty = 오늘 예정된 일정이 없습니다.
+polaris-starmap-schedule-unfixed = 시간미정
+polaris-starmap-topsites-label = 자주 방문한 사이트
+polaris-starmap-sonar-refresh = 새로고침
+polaris-starmap-sonar-open-lighthouse = 등대
+polaris-starmap-sonar-open-logbook = 로그북
+polaris-starmap-sonar-open-crewpass = 선원수첩
+polaris-starmap-logbook-heading = 최근 뱅온 기록
+polaris-starmap-logbook-empty = 아직 기록된 뱅온 알림이 없습니다.
+polaris-starmap-links-heading = 공식 채널 · 북마크
+polaris-starmap-more = 더 보기
+polaris-starmap-videos-heading = 새 영상
+polaris-starmap-videos-empty = 최신 영상을 불러오지 못했습니다.
+polaris-starmap-posts-heading = 최근 게시글
+polaris-starmap-posts-empty = 최근 게시글을 불러오지 못했습니다.
+polaris-starmap-posts-login-prompt = X(x.com)에 로그인하면 실시간 게시글을 불러옵니다.
+polaris-starmap-posts-login-btn = X 로그인하기
+polaris-starmap-cafe-heading = 카페 공지
+polaris-starmap-cafe-empty = 카페 공지사항을 불러오지 못했습니다.
+polaris-starmap-vods-heading = 치지직 다시보기
+polaris-starmap-vods-empty = 치지직 다시보기를 불러오지 못했습니다.
+polaris-starmap-official-youtube = 공식 유튜브
+polaris-starmap-official-cafe = 팬카페
+polaris-starmap-official-x = 공식 X
+polaris-starmap-official-chzzk = 치지직 검색
+
+polaris-starmap-customize-button = 사용자 지정
+polaris-starmap-customize-title = 스타맵 설정
+polaris-starmap-customize-close = 닫기
+polaris-starmap-customize-bg-section = 배경
+polaris-starmap-bg-polaris-night = 폴라리스 나이트
+polaris-starmap-bg-deep-space = 딥 스페이스
+polaris-starmap-bg-aurora-mist = 오로라 미스트
+polaris-starmap-bg-minimal = 미니멀
+polaris-starmap-bg-custom-url = 이미지 URL
+polaris-starmap-bg-custom-file = 내 PC 이미지
+polaris-starmap-bg-url-placeholder = https://example.com/wallpaper.jpg
+polaris-starmap-bg-url-apply = 적용
+polaris-starmap-bg-file-choose = 이미지 / 동영상 선택…
+polaris-starmap-bg-dim = 배경 어둡기 ({ $value }%)
+polaris-starmap-bg-blur = 배경 흐림 ({ $value }px)
+
+polaris-starmap-customize-widgets-section = 위젯 표시
+polaris-starmap-customize-theme-section = 멤버 테마
+polaris-starmap-theme-default = Polaris 기본
+polaris-starmap-toggle-clock = 시계 표시
+polaris-starmap-toggle-clock-24h = 24시간제 사용
+polaris-starmap-toggle-search = 통합 검색창 표시
+polaris-starmap-toggle-shortcuts = 즐겨찾기 표시
+polaris-starmap-toggle-topsites = 자주 방문한 사이트 표시
+polaris-starmap-toggle-sonar = 소나 뱅온 · 일정 표시
+polaris-starmap-toggle-feeds = 유튜브 · X 피드 표시
+polaris-starmap-toggle-community = 카페 공지 · 치지직 다시보기 표시
+polaris-starmap-toggle-activity = 최근 뱅온 · 공식 채널 표시
+polaris-starmap-switch-default-home = 기본 홈 화면으로 전환

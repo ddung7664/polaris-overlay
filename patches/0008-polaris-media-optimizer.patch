@@ -1,0 +1,226 @@
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4120,6 +4120,17 @@
+ pref("general.smoothScroll", true, sticky);
+ 
+ // Trigger FOG's Artifact Build support on artifact builds.
+ #ifdef MOZ_ARTIFACT_BUILDS
+   pref("telemetry.fog.artifact_build", true);
+ #endif
++
++// Polaris Media Optimizer (generic defaults, off by default)
++pref("polaris.media.hls_uri_rewrite.enabled", false);
++pref("polaris.media.hls_uri_rewrite.rules", "");
++pref("polaris.media.ad_shield.enabled", false);
++pref("polaris.media.p2p_disable.enabled", false);
++pref("polaris.media.player_tools.enabled", false);
++pref("polaris.media.error_autoreload.enabled", false);
++pref("polaris.media.auto_reward_click.enabled", false);
++pref("polaris.media.site_hooks.config", "{}");
++pref("polaris.media.media_block_rules", "[]");
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -132,6 +132,7 @@
+     "PartnerLinkAttribution.sys.mjs",
+     "PermissionPromptTargeting.sys.mjs",
+     "PermissionUI.sys.mjs",
++    "PolarisMediaOptimizer.sys.mjs",
+     "PopupAndRedirectBlockerObserver.sys.mjs",
+     "ProcessHangMonitor.sys.mjs",
+     "ReducedProtectionNotification.sys.mjs",
+diff --git a/browser/actors/moz.build b/browser/actors/moz.build
+--- a/browser/actors/moz.build
++++ b/browser/actors/moz.build
+@@ -128,6 +128,7 @@
+     "PluginChild.sys.mjs",
+     "PluginParent.sys.mjs",
+     "PointerLockChild.sys.mjs",
+     "PointerLockParent.sys.mjs",
++    "PolarisMediaOptimizerChild.sys.mjs",
+     "PromptParent.sys.mjs",
+     "RefreshBlockerChild.sys.mjs",
+diff --git a/browser/components/DesktopActorRegistry.sys.mjs b/browser/components/DesktopActorRegistry.sys.mjs
+--- a/browser/components/DesktopActorRegistry.sys.mjs
++++ b/browser/components/DesktopActorRegistry.sys.mjs
+@@ -699,7 +699,21 @@
+     messageManagerGroups: ["browsers"],
+     allFrames: true,
+   },
+ 
++  PolarisMediaOptimizer: {
++    child: {
++      esModuleURI: "resource:///actors/PolarisMediaOptimizerChild.sys.mjs",
++      events: {
++        DOMWindowCreated: {},
++        DOMContentLoaded: {},
++        pageshow: {},
++      },
++    },
++
++    matches: ["*://*/*"],
++    allFrames: true,
++  },
++
+   Profiles: {
+     parent: {
+       esModuleURI: "resource:///actors/ProfilesParent.sys.mjs",
+diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -50,7 +50,8 @@
+   PdfJs: "resource://pdf.js/PdfJs.sys.mjs",
+   PlacesBrowserStartup:
+     "moz-src:///browser/components/places/PlacesBrowserStartup.sys.mjs",
++  PolarisMediaOptimizer: "resource:///modules/PolarisMediaOptimizer.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ProfileDataUpgrader:
+     "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
+   RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
+@@ -414,8 +415,10 @@
+     }
+ 
++    lazy.PolarisMediaOptimizer.init();
++
+     lazy.BrowserUtils.callModulesFromCategory({
+       categoryName: "browser-before-ui-startup",
+     });
+ 
+     Services.obs.notifyObservers(null, "browser-ui-startup-complete");
+   },
+diff --git a/browser/components/preferences/jar.mn b/browser/components/preferences/jar.mn
+--- a/browser/components/preferences/jar.mn
++++ b/browser/components/preferences/jar.mn
+@@ -41,7 +41,8 @@
+    content/browser/preferences/config/languages.mjs                     (config/languages.mjs)
+    content/browser/preferences/config/permissions-data.mjs              (config/permissions-data.mjs)
+    content/browser/preferences/config/tabs-browsing.mjs                 (config/tabs-browsing.mjs)
++   content/browser/preferences/config/polaris.mjs                       (config/polaris.mjs)
+    content/browser/preferences/config/privacy.mjs                       (config/privacy.mjs)
+    content/browser/preferences/config/LegacyPaneMappings.mjs            (config/LegacyPaneMappings.mjs)
+    content/browser/preferences/config/search.mjs                        (config/search.mjs)
+    content/browser/preferences/config/translations.mjs                  (config/translations.mjs)
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -45,5 +45,6 @@
+   <link rel="localization" href="browser/preferences/fonts.ftl"/>
+   <link rel="localization" href="browser/preferences/moreFromMozilla.ftl"/>
+   <link rel="localization" href="browser/preferences/preferences.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+   <link rel="localization" href="toolkit/firefoxlabs/features.ftl"/>
+@@ -186,8 +187,13 @@
+         iconsrc="chrome://browser/skin/labs-16.svg"
+         data-l10n-id="settings-pane-labs-title2">
+       </html:moz-page-nav-button>
++      <html:moz-page-nav-button id="category-polaris"
++        view="panePolaris"
++        iconsrc="chrome://branding/content/icon16.png"
++        data-l10n-id="pane-polaris-title">
++      </html:moz-page-nav-button>
+       <html:moz-page-nav-button id="category-about-firefox"
+         view="paneAbout"
+         iconsrc="chrome://browser/skin/sidebar/firefox.svg"
+         data-l10n-id="pane-about-firefox-title">
+       </html:moz-page-nav-button>
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -461,9 +461,16 @@
+   },
+   containers: {
+     parent: srdSectionEnabled("tabsBrowsing") ? "tabsBrowsing" : "general",
+     l10nId: "containers-section-header2",
+     groupIds: ["containers"],
+     module: "chrome://browser/content/preferences/config/containers.mjs",
+   },
++  polaris: {
++    l10nId: "polaris-settings-header",
++    iconSrc: "chrome://branding/content/icon16.png",
++    groupIds: ["polarisContentProtection", "polarisCompat"],
++    module: "chrome://browser/content/preferences/config/polaris.mjs",
++    visible: () => true,
++  },
+ });
+ 
+diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
+--- a/netwerk/protocol/http/nsHttpChannel.cpp
++++ b/netwerk/protocol/http/nsHttpChannel.cpp
+@@ -7684,7 +7684,65 @@
+            mLoadInfo->GetLoadingPrincipal() &&
+            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
+       "security flags in loadInfo but doContentSecurityCheck() not called");
+ 
++  if (mURI && mLoadInfo && !mAPIRedirectTo &&
++      Preferences::GetBool("polaris.media.hls_uri_rewrite.enabled", false)) {
++    nsAutoCString rules;
++    nsAutoCString host;
++    nsAutoCString path;
++    if (NS_SUCCEEDED(Preferences::GetCString(
++            "polaris.media.hls_uri_rewrite.rules", rules)) &&
++        !rules.IsEmpty() && NS_SUCCEEDED(mURI->GetAsciiHost(host)) &&
++        NS_SUCCEEDED(mURI->GetPathQueryRef(path)) &&
++        path.Find(".m3u8") != kNotFound) {
++      ToLowerCase(host);
++      for (const auto& rule : nsCCharSeparatedTokenizer(rules, ';').ToRange()) {
++        nsAutoCString parts[3];
++        size_t partCount = 0;
++        for (const auto& part :
++             nsCCharSeparatedTokenizer(rule, ',').ToRange()) {
++          if (partCount < 3) {
++            parts[partCount] = part;
++            parts[partCount].Trim(" \t\r\n");
++          }
++          partCount++;
++        }
++        if (partCount != 3 || parts[0].IsEmpty() || parts[1].IsEmpty() ||
++            parts[2].IsEmpty() || parts[1].Equals(parts[2])) {
++          continue;
++        }
++        ToLowerCase(parts[0]);
++        if (StringEndsWith(host, parts[0]) &&
++            path.Find(parts[1]) != kNotFound &&
++            path.Find(parts[2]) == kNotFound) {
++          nsAutoCString spec;
++          if (NS_SUCCEEDED(mURI->GetSpec(spec)) &&
++              spec.Find(parts[2]) == kNotFound) {
++            int32_t pos = spec.Find(parts[1]);
++            if (pos != kNotFound) {
++              spec.Replace(pos, parts[1].Length(), parts[2]);
++              nsCOMPtr<nsIURI> newURI;
++              if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), spec)) &&
++                  newURI && NS_SUCCEEDED(this->RedirectTo(newURI))) {
++                nsAutoCString origin;
++                if (NS_SUCCEEDED(mRequestHead.GetHeader(nsHttp::Origin, origin)) &&
++                    !origin.IsEmpty()) {
++                  (void)SetResponseHeader("Access-Control-Allow-Origin"_ns,
++                                          origin, false);
++                  (void)SetResponseHeader(
++                      "Access-Control-Allow-Credentials"_ns, "true"_ns, false);
++                  (void)SetResponseHeader("Access-Control-Max-Age"_ns, "0"_ns,
++                                          false);
++                }
++              }
++            }
++          }
++          break;
++        }
++      }
++    }
++  }
++
+   LOG(("nsHttpChannel::AsyncOpen [this=%p]\n", this));
+   mOpenerCallingScriptLocation = CallingScriptLocationString();
+   LogCallingScriptLocation(this, mOpenerCallingScriptLocation);
+diff --git a/browser/extensions/moz.build b/browser/extensions/moz.build
+--- a/browser/extensions/moz.build
++++ b/browser/extensions/moz.build
+@@ -8,5 +8,6 @@
+     "webcompat",
+     "pictureinpicture",
+     "search-detection",
+     "newtab",
++    "ublock0",
+ ]

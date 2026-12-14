@@ -1,0 +1,86 @@
+# Copyright (C) 2026 ArenStudio (Project Polaris)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+polaris-starmap-title = New Tab
+polaris-starmap-search-placeholder = Search with { $engine } or enter address
+polaris-starmap-search-submit = Search
+polaris-starmap-search-engine-label =
+    .title = Switch search engine
+
+polaris-starmap-shortcuts-heading = Shortcuts
+polaris-starmap-shortcut-add = Add shortcut
+polaris-starmap-shortcut-edit =
+    .title = Edit
+polaris-starmap-shortcut-delete =
+    .title = Delete
+polaris-starmap-shortcut-modal-add = Add Shortcut
+polaris-starmap-shortcut-modal-edit = Edit Shortcut
+polaris-starmap-shortcut-name-label = Title
+polaris-starmap-shortcut-name-placeholder = e.g. CHZZK
+polaris-starmap-shortcut-url-label = URL
+polaris-starmap-shortcut-url-placeholder = https://chzzk.naver.com
+polaris-starmap-shortcut-save = Save
+polaris-starmap-shortcut-cancel = Cancel
+
+polaris-starmap-sonar-live-heading = Live Now
+polaris-starmap-sonar-live-empty = No members are currently live.
+polaris-starmap-sonar-live-badge = LIVE
+polaris-starmap-sonar-viewers = { $count } watching
+polaris-starmap-sonar-elapsed-hm = { $hours }h { $mins }m
+polaris-starmap-sonar-elapsed-m = { $mins }m
+polaris-starmap-sonar-schedule-heading = Today's Schedule
+polaris-starmap-sonar-schedule-empty = No scheduled streams for today.
+polaris-starmap-schedule-unfixed = TBD
+polaris-starmap-topsites-label = Top Sites
+polaris-starmap-sonar-refresh = Refresh
+polaris-starmap-sonar-open-lighthouse = Lighthouse
+polaris-starmap-sonar-open-logbook = Logbook
+polaris-starmap-sonar-open-crewpass = CrewPass
+polaris-starmap-logbook-heading = Recent Live Alerts
+polaris-starmap-logbook-empty = No recent live alerts recorded yet.
+polaris-starmap-links-heading = Official & Bookmarks
+polaris-starmap-more = More
+polaris-starmap-videos-heading = Latest Videos
+polaris-starmap-videos-empty = Unable to load latest videos.
+polaris-starmap-posts-heading = Recent Posts
+polaris-starmap-posts-empty = Unable to load recent posts.
+polaris-starmap-posts-login-prompt = Sign in to X (x.com) to view real-time posts.
+polaris-starmap-posts-login-btn = Sign in to X
+polaris-starmap-cafe-heading = Cafe Notices
+polaris-starmap-cafe-empty = Unable to load cafe notices.
+polaris-starmap-vods-heading = CHZZK VODs
+polaris-starmap-vods-empty = Unable to load CHZZK VODs.
+polaris-starmap-official-youtube = YouTube
+polaris-starmap-official-cafe = Fan Cafe
+polaris-starmap-official-x = X (Twitter)
+polaris-starmap-official-chzzk = CHZZK
+
+polaris-starmap-customize-button = Customize
+polaris-starmap-customize-title = Customize StarMap
+polaris-starmap-customize-close = Close
+polaris-starmap-customize-bg-section = Background
+polaris-starmap-bg-polaris-night = Polaris Night
+polaris-starmap-bg-deep-space = Deep Space
+polaris-starmap-bg-aurora-mist = Aurora Mist
+polaris-starmap-bg-minimal = Minimal
+polaris-starmap-bg-custom-url = Image URL
+polaris-starmap-bg-custom-file = Local Image
+polaris-starmap-bg-url-placeholder = https://example.com/wallpaper.jpg
+polaris-starmap-bg-url-apply = Apply
+polaris-starmap-bg-file-choose = Choose Image / Video…
+polaris-starmap-bg-dim = Dimming ({ $value }%)
+polaris-starmap-bg-blur = Blur ({ $value }px)
+
+polaris-starmap-customize-widgets-section = Widgets
+polaris-starmap-customize-theme-section = Member Accent Theme
+polaris-starmap-theme-default = Polaris Default
+polaris-starmap-toggle-clock = Show clock
+polaris-starmap-toggle-clock-24h = Use 24-hour clock
+polaris-starmap-toggle-search = Show search bar
+polaris-starmap-toggle-shortcuts = Show shortcuts
+polaris-starmap-toggle-topsites = Show top sites
+polaris-starmap-toggle-sonar = Show Sonar live & schedule
+polaris-starmap-toggle-feeds = Show YouTube & X feeds
+polaris-starmap-toggle-community = Show Cafe notices & CHZZK VODs
+polaris-starmap-toggle-activity = Show recent alerts & links
+polaris-starmap-switch-default-home = Switch to default Home screen

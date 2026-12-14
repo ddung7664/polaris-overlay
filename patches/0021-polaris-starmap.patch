@@ -1,0 +1,145 @@
+﻿diff --git a/browser/components/newtab/AboutHomeStartupCache.sys.mjs b/browser/components/newtab/AboutHomeStartupCache.sys.mjs
+index 51608caa69..aa5dc189b8 100644
+--- a/browser/components/newtab/AboutHomeStartupCache.sys.mjs
++++ b/browser/components/newtab/AboutHomeStartupCache.sys.mjs
+@@ -141,6 +141,7 @@ export var AboutHomeStartupCache = {
+     // to hinder what we're actually trying to load.
+     let willLoadAboutHome =
+       !lazy.HomePage.overridden &&
++      !Services.prefs.getBoolPref("polaris.starmap.enabled", true) &&
+       Services.prefs.getIntPref("browser.startup.page") === 1;
+ 
+     if (!willLoadAboutHome) {
+diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+index 33ebe5111a..5af1e40c04 100644
+--- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
++++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+@@ -30,6 +30,8 @@ const lazy = {};
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+   BasePromiseWorker: "resource://gre/modules/PromiseWorker.sys.mjs",
++  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
++  NewTabPagePreloading: "resource:///modules/NewTabPagePreloading.sys.mjs",
+ });
+ 
+ XPCOMUtils.defineLazyPreferenceGetter(
+@@ -39,6 +41,13 @@ XPCOMUtils.defineLazyPreferenceGetter(
+   true
+ );
+ 
++XPCOMUtils.defineLazyPreferenceGetter(
++  lazy,
++  "STARMAP_ENABLED",
++  "polaris.starmap.enabled",
++  true
++);
++
+ /**
+  * BEWARE: Do not add variables for holding state in the global scope.
+  * Any state variables should be properties of the appropriate class
+@@ -425,6 +434,9 @@ class BaseAboutNewTabRedirector {
+    * the newtab page has no effect on the result of this function.
+    */
+   get defaultURL() {
++    if (lazy.STARMAP_ENABLED) {
++      return "chrome://browser/content/newtab/starmap.html";
++    }
+     if (this.remoteRendererEnabled) {
+       return "resource://newtab/data/content/remote-renderer-host.html";
+     }
+@@ -450,6 +462,13 @@ class BaseAboutNewTabRedirector {
+   }
+ 
+   getURIFlags() {
++    if (lazy.STARMAP_ENABLED) {
++      return (
++        Ci.nsIAboutModule.ALLOW_SCRIPT |
++        Ci.nsIAboutModule.ENABLE_INDEXED_DB |
++        Ci.nsIAboutModule.IS_SECURE_CHROME_UI
++      );
++    }
+     return (
+       Ci.nsIAboutModule.ALLOW_SCRIPT |
+       Ci.nsIAboutModule.ENABLE_INDEXED_DB |
+@@ -510,6 +529,16 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+       remoteTypes: ["privilegedabout"],
+     });
+     this.wrappedJSObject = this;
++
++    Services.prefs.addObserver("polaris.starmap.enabled", {
++      observe() {
++        for (const win of lazy.BrowserWindowTracker.orderedWindows) {
++          try {
++            lazy.NewTabPagePreloading.removePreloadedBrowser(win);
++          } catch {}
++        }
++      },
++    });
+   }
+ 
+   /**
+@@ -553,6 +582,10 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+     );
+     resultChannel.originalURI = uri;
+ 
++    if (lazy.STARMAP_ENABLED) {
++      return resultChannel;
++    }
++
+     if (!this.#addonInitialized) {
+       return this.#getSuspendedChannel(resultChannel);
+     }
+diff --git a/browser/components/newtab/jar.mn b/browser/components/newtab/jar.mn
+new file mode 100644
+index 0000000000..a6573494ab
+--- /dev/null
++++ b/browser/components/newtab/jar.mn
+@@ -0,0 +1,8 @@
++# This Source Code Form is subject to the terms of the Mozilla Public
++# License, v. 2.0. If a copy of the MPL was not distributed with this
++# file, You can obtain one at http://mozilla.org/MPL/2.0/.
++
++browser.jar:
++    content/browser/newtab/starmap.html
++    content/browser/newtab/starmap.mjs
++    content/browser/newtab/starmap.css
+diff --git a/browser/components/newtab/moz.build b/browser/components/newtab/moz.build
+index a7b7a77359..f9dd5c303b 100644
+--- a/browser/components/newtab/moz.build
++++ b/browser/components/newtab/moz.build
+@@ -21,6 +21,10 @@ XPCOM_MANIFESTS += [
+     "components.conf",
+ ]
+ 
++JAR_MANIFESTS += [
++    "jar.mn",
++]
++
+ FINAL_LIBRARY = "browsercomps"
+ 
+ TESTING_JS_MODULES += [
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+index f0f3449b57..efcae4ec0a 100644
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4140,3 +4140,19 @@ pref("polaris.sonar.enabled", true);
+ pref("polaris.sonar.poll_interval_sec", 60);
+ pref("polaris.sonar.notify_on_live", true);
+ pref("polaris.sonar.schedule_api_url", "https://stellight.fans/api/v1");
++
++// Polaris StarMap
++pref("polaris.starmap.enabled", true);
++pref("polaris.starmap.bg_preset", "minimal");
++pref("polaris.starmap.bg_custom_url", "");
++pref("polaris.starmap.bg_dim", 30);
++pref("polaris.starmap.bg_blur", 0);
++pref("polaris.starmap.member_theme", "");
++pref("polaris.starmap.show_clock", true);
++pref("polaris.starmap.clock_24h", false);
++pref("polaris.starmap.show_search", true);
++pref("polaris.starmap.show_shortcuts", true);
++pref("polaris.starmap.show_topsites", true);
++pref("polaris.starmap.show_sonar", true);
++pref("polaris.starmap.show_feeds", true);
++pref("polaris.starmap.show_community", true);
++pref("polaris.starmap.shortcuts", "");

@@ -1,0 +1,69 @@
+diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -51,7 +51,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
+   PlacesBrowserStartup:
+     "moz-src:///browser/components/places/PlacesBrowserStartup.sys.mjs",
+   PolarisMediaOptimizer: "resource:///modules/PolarisMediaOptimizer.sys.mjs",
+   PolarisSonar: "resource:///modules/PolarisSonar.sys.mjs",
++  PolarisTender: "resource:///modules/PolarisTender.sys.mjs",
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+   ProfileDataUpgrader:
+     "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
+@@ -416,6 +417,7 @@ BrowserGlue.prototype = {
+ 
+     lazy.PolarisMediaOptimizer.init();
+     lazy.PolarisSonar.init();
++    lazy.PolarisTender.init();
+ 
+     lazy.BrowserUtils.callModulesFromCategory({
+       categoryName: "browser-before-ui-startup",
+diff --git a/browser/modules/moz.build b/browser/modules/moz.build
+--- a/browser/modules/moz.build
++++ b/browser/modules/moz.build
+@@ -133,6 +133,7 @@ EXTRA_JS_MODULES += [
+     "PermissionUI.sys.mjs",
+     "PolarisMediaOptimizer.sys.mjs",
+     "PolarisSonar.sys.mjs",
++    "PolarisTender.sys.mjs",
+     "PopupAndRedirectBlockerObserver.sys.mjs",
+     "ProcessHangMonitor.sys.mjs",
+     "ReducedProtectionNotification.sys.mjs",
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -462,7 +462,7 @@
+   polaris: {
+     l10nId: "polaris-settings-header",
+     iconSrc: "chrome://branding/content/icon16.png",
+-    groupIds: ["polarisBridge", "polarisContentProtection", "polarisSonar", "polarisCompat"],
++    groupIds: ["polarisBridge", "polarisContentProtection", "polarisSonar", "polarisTender", "polarisCompat"],
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,
+   },
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -49,4 +49,5 @@
+   <link rel="localization" href="browser/preferences/polaris-bridge.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris-sonar.ftl"/>
++  <link rel="localization" href="browser/preferences/polaris-tender.ftl"/>
+   <link rel="localization" href="browser/preferences/polaris-rules.ftl"/>
+   <link rel="localization" href="toolkit/branding/brandings.ftl"/>
+diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
+--- a/modules/libpref/init/all.js
++++ b/modules/libpref/init/all.js
+@@ -4157,3 +4157,13 @@ pref("polaris.starmap.show_sonar", true);
+ pref("polaris.starmap.show_feeds", true);
+ pref("polaris.starmap.show_community", true);
+ pref("polaris.starmap.shortcuts", "");
++
++// Polaris Tender (External browser handoff for Widevine VMP-restricted OTT)
++pref("polaris.tender.enabled", true);
++pref("polaris.tender.mode", "ask");
++pref("polaris.tender.browser", "auto");
++pref("polaris.tender.custom_path", "");
++pref("polaris.tender.close_tab_on_handoff", true);
++pref("polaris.tender.sites", "[{\"id\":\"netflix\",\"name\":\"Netflix\",\"hosts\":[\"netflix.com\"],\"enabled\":true},{\"id\":\"disneyplus\",\"name\":\"Disney+\",\"hosts\":[\"disneyplus.com\"],\"enabled\":true},{\"id\":\"tving\",\"name\":\"TVING\",\"hosts\":[\"tving.com\"],\"enabled\":true},{\"id\":\"wavve\",\"name\":\"Wavve\",\"hosts\":[\"wavve.com\"],\"enabled\":true},{\"id\":\"coupangplay\",\"name\":\"Coupang Play\",\"hosts\":[\"coupangplay.com\"],\"enabled\":true},{\"id\":\"watcha\",\"name\":\"WATCHA\",\"hosts\":[\"watcha.com\"],\"enabled\":true},{\"id\":\"appletv\",\"name\":\"Apple TV+\",\"hosts\":[\"tv.apple.com\"],\"enabled\":true},{\"id\":\"primevideo\",\"name\":\"Prime Video\",\"hosts\":[\"primevideo.com\"],\"enabled\":true}]");
++pref("polaris.tender.custom_hosts", "");
++pref("polaris.tender.auto_hosts", "");

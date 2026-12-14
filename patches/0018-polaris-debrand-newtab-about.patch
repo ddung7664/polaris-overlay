@@ -1,0 +1,106 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -1904,4 +1904,5 @@
+ pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", true);
++pref("browser.newtabpage.activity-stream.default.sites", "https://www.youtube.com/,https://chzzk.naver.com/,https://www.wikipedia.org/");
+ pref("browser.newtabpage.activity-stream.newtabWallpapers.customColor.enabled", true);
+@@ -3631,4 +3632,5 @@
+ pref("browser.settings-redesign.enabled", true);
++pref("browser.settings-redesign.promo.dismissed", true);
+diff --git a/browser/components/preferences/config/about-firefox.mjs b/browser/components/preferences/config/about-firefox.mjs
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -475,4 +475,22 @@
+ });
+ 
++Preferences.addSetting({
++  id: "polarisAboutLicense",
++  onUserClick: () => {
++    window.browsingContext.topChromeWindow.openTrustedLinkIn(
++      "about:license",
++      "tab"
++    );
++  },
++});
++
++Preferences.addSetting({
++  id: "polarisAboutBuildConfig",
++  onUserClick: () => {
++    window.browsingContext.topChromeWindow.openTrustedLinkIn(
++      "about:buildconfig",
++      "tab"
++    );
++  },
++});
++
+ SettingGroupManager.registerGroups({
+@@ -571,16 +571,28 @@
+         control: "moz-box-group",
+         items: [
+           {
+             id: "supportGetHelp",
+-            l10nId: "support-get-help",
++            l10nId: "polaris-about-github",
+             control: "moz-box-link",
+-            supportPage: "preferences",
++            controlAttrs: {
++              href: "https://github.com/ddung7664/polaris-overlay",
++            },
+           },
+           {
+             id: "supportShareIdeas",
+-            l10nId: "support-share-ideas",
++            l10nId: "polaris-about-issues",
+             control: "moz-box-link",
+             controlAttrs: {
+-              href: "https://connect.mozilla.org/",
++              href: "https://github.com/ddung7664/polaris-overlay/issues",
+             },
+           },
++          {
++            id: "polarisAboutLicense",
++            l10nId: "polaris-about-license",
++            control: "moz-box-button",
++          },
++          {
++            id: "polarisAboutBuildConfig",
++            l10nId: "polaris-about-buildconfig",
++            control: "moz-box-button",
++          },
+         ],
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -224,6 +224,6 @@
+   about: {
+     l10nId: "about-firefox-header",
+-    iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
++    iconSrc: "chrome://global/skin/icons/info.svg",
+     groupIds: ["updates", "support"],
+     module: "chrome://browser/content/preferences/config/about-firefox.mjs",
+diff --git a/browser/components/preferences/preferences.xhtml b/browser/components/preferences/preferences.xhtml
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -197,5 +197,5 @@
+       <html:moz-page-nav-button id="category-about-firefox"
+         view="paneAbout"
+-        iconsrc="chrome://browser/skin/sidebar/firefox.svg"
++        iconsrc="chrome://global/skin/icons/info.svg"
+         data-l10n-id="pane-about-firefox-title">
+       </html:moz-page-nav-button>
+diff --git a/browser/extensions/newtab/lib/Wallpapers/WallpaperFeed.sys.mjs b/browser/extensions/newtab/lib/Wallpapers/WallpaperFeed.sys.mjs
+--- a/browser/extensions/newtab/lib/Wallpapers/WallpaperFeed.sys.mjs
++++ b/browser/extensions/newtab/lib/Wallpapers/WallpaperFeed.sys.mjs
+@@ -157,7 +157,8 @@
+ 
+-    // retrieving all records in collection
+-    const records = await this.wallpaperClient.get();
+-    if (!records?.length) {
++    // retrieving all records in collection (excluding Firefox fox mascot category)
++    const allRecords = await this.wallpaperClient.get();
++    if (!allRecords?.length) {
+       return;
+     }
++    const records = allRecords.filter(record => record.category !== "firefox");
+ 

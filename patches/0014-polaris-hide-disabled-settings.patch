@@ -1,0 +1,61 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -1413,5 +1413,5 @@
+ // Hide AI controls in settings since GenerativeAI is disabled by policy
+-pref("browser.preferences.aiControls", true);
++pref("browser.preferences.aiControls", false);
+ 
+ // Disable AI controls unavailable notice
+ pref("browser.preferences.aiControls.showUnavailable", false);
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -362,6 +362,6 @@
+   permissionsData: {
+     l10nId: "permissions-data-section",
+     iconSrc: "chrome://browser/skin/permissions.svg",
+-    groupIds: ["permissions", "dataCollection"],
++    groupIds: ["permissions"],
+     module: "chrome://browser/content/preferences/config/permissions-data.mjs",
+     visible: () => srdSectionEnabled("permissionsData"),
+@@ -402,28 +402,24 @@
+   search: {
+     l10nId: "search-section",
+     groupIds: [
+       "defaultEngine",
+       "searchShortcuts",
+       "searchSuggestions",
+-      "firefoxSuggest",
+     ],
+     iconSrc: "chrome://browser/skin/preferences/category-search.svg",
+     module: "chrome://browser/content/preferences/config/search.mjs",
+     replaces: "search",
+   },
+   sync: {
+     l10nId: "account-sync-section",
+     iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
+     groupIds: [
+       "defaultBrowserSync",
+-      "accountDisabled",
+-      "account",
+-      "sync",
+       "importBrowserData",
+       "profiles",
+       "backup",
+     ],
+     module: "chrome://browser/content/preferences/config/account-sync.mjs",
+     replaces: "sync",
+   },
+@@ -437,11 +433,10 @@
+   tabsBrowsing: {
+     l10nId: "tabs-browsing-section",
+     groupIds: [
+       "browserLayout",
+       "tabs",
+       "pageNavigation",
+       "media",
+       "performance",
+-      "recommendations",
+     ],
+     iconSrc: "chrome://global/skin/icons/cursor-arrow.svg",

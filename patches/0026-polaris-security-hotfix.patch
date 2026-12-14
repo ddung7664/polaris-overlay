@@ -1,0 +1,89 @@
+diff --git a/netwerk/protocol/http/nsHttpChannel.cpp b/netwerk/protocol/http/nsHttpChannel.cpp
+--- a/netwerk/protocol/http/nsHttpChannel.cpp
++++ b/netwerk/protocol/http/nsHttpChannel.cpp
+@@ -7687,14 +7687,15 @@
+ 
+   if (mURI && mLoadInfo && !mAPIRedirectTo &&
+       Preferences::GetBool("polaris.media.hls_uri_rewrite.enabled", false)) {
++    nsAutoCString path;
++    nsAutoCString host;
+     nsAutoCString rules;
+-    nsAutoCString host;
+-    nsAutoCString path;
+-    if (NS_SUCCEEDED(Preferences::GetCString(
++    if (NS_SUCCEEDED(mURI->GetPathQueryRef(path)) &&
++        path.Find(".m3u8") != kNotFound &&
++        NS_SUCCEEDED(mURI->GetAsciiHost(host)) &&
++        NS_SUCCEEDED(Preferences::GetCString(
+             "polaris.media.hls_uri_rewrite.rules", rules)) &&
+-        !rules.IsEmpty() && NS_SUCCEEDED(mURI->GetAsciiHost(host)) &&
+-        NS_SUCCEEDED(mURI->GetPathQueryRef(path)) &&
+-        path.Find(".m3u8") != kNotFound) {
++        !rules.IsEmpty()) {
+       ToLowerCase(host);
+       for (const auto& rule : nsCCharSeparatedTokenizer(rules, ';').ToRange()) {
+         nsAutoCString parts[3];
+@@ -7712,27 +7713,48 @@
+           continue;
+         }
+         ToLowerCase(parts[0]);
+-        if (StringEndsWith(host, parts[0]) &&
+-            path.Find(parts[1]) != kNotFound &&
++        bool hostMatches = false;
++        if (parts[0].First() == '.') {
++          hostMatches = StringEndsWith(host, parts[0]);
++        } else {
++          hostMatches =
++              host.Equals(parts[0]) ||
++              (host.Length() > parts[0].Length() &&
++               StringEndsWith(host, parts[0]) &&
++               host[host.Length() - parts[0].Length() - 1] == '.');
++        }
++        if (hostMatches && path.Find(parts[1]) != kNotFound &&
+             path.Find(parts[2]) == kNotFound) {
+-          nsAutoCString spec;
+-          if (NS_SUCCEEDED(mURI->GetSpec(spec)) &&
+-              spec.Find(parts[2]) == kNotFound) {
+-            int32_t pos = spec.Find(parts[1]);
++          nsAutoCString prePath;
++          if (NS_SUCCEEDED(mURI->GetPrePath(prePath))) {
++            int32_t pos = path.Find(parts[1]);
+             if (pos != kNotFound) {
+-              spec.Replace(pos, parts[1].Length(), parts[2]);
++              path.Replace(pos, parts[1].Length(), parts[2]);
++              nsAutoCString newSpec(prePath);
++              newSpec.Append(path);
+               nsCOMPtr<nsIURI> newURI;
+-              if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), spec)) &&
++              if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(newURI), newSpec)) &&
+                   newURI && NS_SUCCEEDED(this->RedirectTo(newURI))) {
+                 nsAutoCString origin;
++                nsCOMPtr<nsIURI> originURI;
++                nsAutoCString originHost;
+                 if (NS_SUCCEEDED(mRequestHead.GetHeader(nsHttp::Origin, origin)) &&
+-                    !origin.IsEmpty()) {
+-                  (void)SetResponseHeader("Access-Control-Allow-Origin"_ns,
+-                                          origin, false);
+-                  (void)SetResponseHeader(
+-                      "Access-Control-Allow-Credentials"_ns, "true"_ns, false);
+-                  (void)SetResponseHeader("Access-Control-Max-Age"_ns, "0"_ns,
+-                                          false);
++                    !origin.IsEmpty() &&
++                    NS_SUCCEEDED(NS_NewURI(getter_AddRefs(originURI), origin)) &&
++                    originURI && originURI->SchemeIs("https") &&
++                    NS_SUCCEEDED(originURI->GetAsciiHost(originHost))) {
++                  ToLowerCase(originHost);
++                  if (originHost.Equals("chzzk.naver.com"_ns) ||
++                      StringEndsWith(originHost, ".naver.com"_ns) ||
++                      originHost.Equals(host)) {
++                    (void)SetResponseHeader("Access-Control-Allow-Origin"_ns,
++                                            origin, false);
++                    (void)SetResponseHeader(
++                        "Access-Control-Allow-Credentials"_ns, "true"_ns,
++                        false);
++                    (void)SetResponseHeader("Access-Control-Max-Age"_ns, "0"_ns,
++                                            false);
++                  }
+                 }
+               }
+             }
