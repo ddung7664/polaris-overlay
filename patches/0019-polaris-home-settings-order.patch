@@ -1,0 +1,101 @@
+﻿diff --git a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
+index 577431fbc9..4dfdd3c810 100644
+--- a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
++++ b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
+@@ -1516,6 +1516,24 @@ export class AboutPreferences {
+             type: "info",
+           },
+         },
++        {
++          id: "chooseWallpaper",
++          l10nId: "home-prefs-choose-wallpaper-link2",
++          control: "moz-box-link",
++          controlAttrs: {
++            href: HOME_CUSTOMIZE_URL,
++          },
++          iconSrc: "chrome://browser/skin/customize.svg",
++        },
++        ...(novaEnabled
++          ? [
++              {
++                id: "firefoxLogo",
++                l10nId: "home-prefs-firefox-logo-header",
++                control: "moz-toggle",
++              },
++            ]
++          : []),
+         {
+           id: "webSearch",
+           subcategory: "web-search",
+@@ -1602,45 +1620,12 @@ export class AboutPreferences {
+               id: "manageTopics",
+               l10nId: "home-prefs-manage-topics-link2",
+               control: "moz-box-link",
+-              controlAttrs: {
++                controlAttrs: {
+                 href: HOME_CUSTOMIZE_TOPICS_URL,
+               },
+             },
+           ],
+         },
+-        {
+-          id: "supportFirefox",
+-          subcategory: "support-firefox",
+-          l10nId: "home-prefs-support-firefox-header-srd",
+-          control: "moz-toggle",
+-          items: [
+-            {
+-              id: "sponsoredShortcuts",
+-              l10nId: "home-prefs-shortcuts-by-option-sponsored-srd",
+-            },
+-            {
+-              id: "sponsoredStories",
+-              l10nId: "home-prefs-recommended-by-option-sponsored-stories-srd",
+-            },
+-            {
+-              id: "supportFirefoxPromo",
+-              l10nId: "home-prefs-mission-message2",
+-              control: "moz-promo",
+-              options: [
+-                {
+-                  control: "a",
+-                  l10nId: "home-prefs-mission-message-learn-more-link-srd",
+-                  slot: "support-link",
+-                  controlAttrs: {
+-                    is: "moz-support-link",
+-                    "support-page": "sponsor-privacy",
+-                    "utm-content": "inproduct",
+-                  },
+-                },
+-              ],
+-            },
+-          ],
+-        },
+         {
+           id: "recentActivity",
+           subcategory: "highlights",
+@@ -1688,24 +1673,6 @@ export class AboutPreferences {
+             },
+           ],
+         },
+-        {
+-          id: "chooseWallpaper",
+-          l10nId: "home-prefs-choose-wallpaper-link2",
+-          control: "moz-box-link",
+-          controlAttrs: {
+-            href: HOME_CUSTOMIZE_URL,
+-          },
+-          iconSrc: "chrome://browser/skin/customize.svg",
+-        },
+-        ...(novaEnabled
+-          ? [
+-              {
+-                id: "firefoxLogo",
+-                l10nId: "home-prefs-firefox-logo-header",
+-                control: "moz-toggle",
+-              },
+-            ]
+-          : []),
+       ],
+     };
+   }

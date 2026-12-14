@@ -1,0 +1,24 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2873,4 +2873,10 @@
+ // DoH UI: default the fallback checkbox to on.
+ pref("network.trr_ui.fallback_was_checked", true);
+ 
++// Polaris DoH default: Quad9 (TRR-first with native DNS fallback)
++pref("network.trr.mode", 2);
++pref("network.trr.uri", "https://dns.quad9.net/dns-query");
++pref("network.trr.custom_uri", "https://dns.quad9.net/dns-query");
++pref("network.trr.default_provider_uri", "https://dns.quad9.net/dns-query");
++
+ // Normandy client preferences
+diff --git a/browser/components/sidebar/SidebarState.sys.mjs b/browser/components/sidebar/SidebarState.sys.mjs
+--- a/browser/components/sidebar/SidebarState.sys.mjs
++++ b/browser/components/sidebar/SidebarState.sys.mjs
+@@ -12,5 +12,5 @@
+ );
+ 
+-const DEFAULT_LAUNCHER_VISIBLE = false;
++const DEFAULT_LAUNCHER_VISIBLE = true;
+ 
+ const SIDEBAR_LAUNCHER_WIDTH_PREF = "sidebar.launcherWidth";

@@ -1,0 +1,29 @@
+# Project Polaris Patch Series
+#
+# List .patch filenames (relative to patches/) in the exact order they should
+# be applied to E:\polaris-build\mozilla-source via `git apply` in scripts/prepare.sh.
+# Empty lines and lines starting with '#' are ignored.
+0001-polaris-vendor.patch
+0002-polaris-policies.patch
+0003-polaris-version.patch
+0004-polaris-local-l10n-unpack.patch
+0005-polaris-about-links.patch
+0007-polaris-hide-managed-notice.patch
+0008-polaris-media-optimizer.patch
+0010-polaris-sonar.patch
+0011-polaris-media-rules-editor.patch
+0012-polaris-lighthouse-logbook.patch
+0013-polaris-bridge.patch
+0014-polaris-hide-disabled-settings.patch
+0015-polaris-defaults-sidebar-doh.patch
+0016-polaris-debrand-firefox-ui.patch
+0017-polaris-win32-versioninfo.patch
+0018-polaris-debrand-newtab-about.patch
+0019-polaris-home-settings-order.patch
+0020-polaris-zen-ux.patch
+0021-polaris-starmap.patch
+0022-polaris-crewpass.patch
+0023-polaris-tender.patch
+0024-polaris-about-license.patch
+0025-polaris-updater.patch
+0026-polaris-security-hotfix.patch

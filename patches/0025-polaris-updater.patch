@@ -1,0 +1,308 @@
+diff --git a/build/application.ini.in b/build/application.ini.in
+index 6df13230a4..f5866551ec 100644
+--- a/build/application.ini.in
++++ b/build/application.ini.in
+@@ -52,5 +52,5 @@ ServerURL=@MOZ_CRASHREPORTER_URL@/submit?id=@MOZ_APP_ID@&version=@MOZ_APP_VERSIO
+ 
+ #if MOZ_UPDATER
+ [AppUpdate]
+-URL=https://@MOZ_APPUPDATE_HOST@/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%SYSTEM_CAPABILITIES%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml
++URL=https://updates.arenstudio.net/update/%CHANNEL%/%BUILD_TARGET%/%BUILD_ID%/update.xml
+ #endif
+diff --git a/toolkit/mozapps/update/UpdateService.sys.mjs b/toolkit/mozapps/update/UpdateService.sys.mjs
+index 9ae93a709f..fc11a44e19 100644
+--- a/toolkit/mozapps/update/UpdateService.sys.mjs
++++ b/toolkit/mozapps/update/UpdateService.sys.mjs
+@@ -5591,25 +5591,10 @@ export class CheckerService {
+     };
+   }
+ 
+-  async #updateCheck(checkType, requestKey, internal) {
+-    if (!internal) {
+-      await lazy.AUS.init();
+-    }
+-
+-    await waitForOtherInstances();
+-
+-    let url;
+-    try {
+-      url = await this.getUpdateURL(checkType);
+-    } catch (ex) {}
+-
+-    if (!url) {
+-      LOG("CheckerService:#updateCheck - !url");
+-      return this.#getCheckFailedObject("update_url_not_available");
+-    }
+-
++  async #fetchUpdateXml(url, requestKey) {
+     let request = new XMLHttpRequest();
+     request.open("GET", url, true);
++    request.timeout = 15000;
+     // Prevent the request from reading from the cache.
+     request.channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
+     // Prevent the request from writing to the cache.
+@@ -5620,12 +5605,7 @@ export class CheckerService {
+       true;
+ 
+     request.overrideMimeType("text/xml");
+-    // The Cache-Control header is only interpreted by proxies and the
+-    // final destination. It does not help if a resource is already
+-    // cached locally.
+     request.setRequestHeader("Cache-Control", "no-cache");
+-    // HTTP/1.0 servers might not implement Cache-Control and
+-    // might only implement Pragma: no-cache
+     request.setRequestHeader("Pragma", "no-cache");
+ 
+     const UPDATE_CHECK_LOAD_SUCCESS = 1;
+@@ -5633,11 +5613,6 @@ export class CheckerService {
+     const UPDATE_CHECK_CANCELLED = 3;
+ 
+     let result = await new Promise(resolve => {
+-      // It's important that nothing potentially asynchronous happens between
+-      // checking if the request has been cancelled and starting the request.
+-      // If an update check cancellation happens before dispatching the request
+-      // and we end up dispatching it anyways, we will never call cancel on the
+-      // request later and the cancellation effectively won't happen.
+       if (!(requestKey in this.#updateCheckData)) {
+         LOG(
+           "CheckerService:#updateCheck - check was cancelled before request " +
+@@ -5647,24 +5622,136 @@ export class CheckerService {
+         return;
+       }
+ 
+-      let onLoad = _event => {
++      let cleanup = () => {
+         request.removeEventListener("load", onLoad);
++        request.removeEventListener("error", onError);
++        request.removeEventListener("timeout", onError);
++      };
++      let onLoad = _event => {
++        cleanup();
+         LOG("CheckerService:#updateCheck - request got 'load' event");
+         resolve(UPDATE_CHECK_LOAD_SUCCESS);
+       };
+-      request.addEventListener("load", onLoad);
+       let onError = _event => {
+-        request.removeEventListener("error", onLoad);
+-        LOG("CheckerService:#updateCheck - request got 'error' event");
++        cleanup();
++        LOG("CheckerService:#updateCheck - request got 'error' or 'timeout' event");
+         resolve(UPDATE_CHECK_LOAD_ERROR);
+       };
++      request.addEventListener("load", onLoad);
+       request.addEventListener("error", onError);
++      request.addEventListener("timeout", onError);
+ 
+       LOG("CheckerService:#updateCheck - sending request to: " + url);
+       request.send(null);
+       this.#updateCheckData[requestKey].request = request;
+     });
+ 
++    return {
++      request,
++      result,
++      UPDATE_CHECK_LOAD_SUCCESS,
++      UPDATE_CHECK_LOAD_ERROR,
++      UPDATE_CHECK_CANCELLED,
++    };
++  }
++
++  async #updateCheck(checkType, requestKey, internal) {
++    if (!internal) {
++      await lazy.AUS.init();
++    }
++
++    await waitForOtherInstances();
++
++    let url;
++    try {
++      url = await this.getUpdateURL(checkType);
++    } catch (ex) {}
++
++    if (!url) {
++      LOG("CheckerService:#updateCheck - !url");
++      return this.#getCheckFailedObject("update_url_not_available");
++    }
++
++    let attempt = await this.#fetchUpdateXml(url, requestKey);
++    let request = attempt.request;
++    let result = attempt.result;
++
++    let parseUpdatesIfOk = req => {
++      if (req.status && (req.status < 200 || req.status >= 300)) {
++        throw new Error(`HTTP ${req.status}`);
++      }
++      return this.#parseUpdates(req);
++    };
++
++    let updates = null;
++    let needsFallback = false;
++    if (result == attempt.UPDATE_CHECK_CANCELLED) {
++      delete this.#updateCheckData[requestKey];
++      for (const checkId of Object.keys(this.#requestKeyByCheckId)) {
++        if (this.#requestKeyByCheckId[checkId] == requestKey) {
++          delete this.#requestKeyByCheckId[checkId];
++        }
++      }
++      return this.#getCheckFailedObject(Cr.NS_BINDING_ABORTED);
++    }
++    if (result == attempt.UPDATE_CHECK_LOAD_ERROR) {
++      needsFallback = true;
++    } else {
++      try {
++        updates = parseUpdatesIfOk(request);
++      } catch (e) {
++        LOG(
++          "CheckerService:#updateCheck - primary parse/status failed, trying fallback if configured: " +
++            e
++        );
++        needsFallback = true;
++      }
++    }
++
++    if (needsFallback) {
++      let fallbackRaw = Services.prefs
++        .getStringPref("polaris.update.url.fallback", "")
++        .trim();
++      if (fallbackRaw) {
++        let fallbackUrl = await lazy.UpdateUtils.formatUpdateURL(fallbackRaw);
++        if (
++          fallbackUrl &&
++          fallbackUrl.startsWith("https://") &&
++          fallbackUrl != url
++        ) {
++          LOG(
++            "CheckerService:#updateCheck - primary failed, falling back to: " +
++              fallbackUrl
++          );
++          let fbAttempt = await this.#fetchUpdateXml(fallbackUrl, requestKey);
++          if (fbAttempt.result == fbAttempt.UPDATE_CHECK_CANCELLED) {
++            delete this.#updateCheckData[requestKey];
++            for (const checkId of Object.keys(this.#requestKeyByCheckId)) {
++              if (this.#requestKeyByCheckId[checkId] == requestKey) {
++                delete this.#requestKeyByCheckId[checkId];
++              }
++            }
++            return this.#getCheckFailedObject(Cr.NS_BINDING_ABORTED);
++          }
++          if (fbAttempt.result == fbAttempt.UPDATE_CHECK_LOAD_SUCCESS) {
++            try {
++              updates = parseUpdatesIfOk(fbAttempt.request);
++              request = fbAttempt.request;
++              result = fbAttempt.result;
++              needsFallback = false;
++            } catch (e) {
++              LOG("CheckerService:#updateCheck - fallback parse/status failed: " + e);
++              request = fbAttempt.request;
++              result = fbAttempt.result;
++            }
++          } else {
++            request = fbAttempt.request;
++            result = fbAttempt.result;
++          }
++        }
++      }
++    }
++
+     // Remove all entries for this request key. This marks the request and the
+     // associated check ids as no longer in-progress.
+     delete this.#updateCheckData[requestKey];
+@@ -5674,11 +5761,7 @@ export class CheckerService {
+       }
+     }
+ 
+-    if (result == UPDATE_CHECK_CANCELLED) {
+-      return this.#getCheckFailedObject(Cr.NS_BINDING_ABORTED);
+-    }
+-
+-    if (result == UPDATE_CHECK_LOAD_ERROR) {
++    if (result == attempt.UPDATE_CHECK_LOAD_ERROR) {
+       let status = this.#getChannelStatus(request);
+       LOG("CheckerService:#updateCheck - Failed. request.status: " + status);
+ 
+@@ -5718,23 +5801,35 @@ export class CheckerService {
+       LOG("CheckerService:#updateCheck - Getting sslStatus failed.");
+     }
+ 
+-    let updates;
+-    try {
+-      // Analyze the resulting DOM and determine the set of updates.
+-      updates = this.#parseUpdates(request);
+-    } catch (e) {
+-      LOG(
+-        "CheckerService:#updateCheck - there was a problem checking for " +
+-          "updates. Exception: " +
+-          e
+-      );
+-      let status = this.#getChannelStatus(request);
+-      // If we can't find an error string specific to this status code,
+-      // just use the 200 message from above, which means everything
+-      // "looks" fine but there was probably an XML error or a bogus file.
+-      return this.#getCheckFailedObject(status, 200, request);
++    if (!updates) {
++      try {
++        updates = parseUpdatesIfOk(request);
++      } catch (e) {
++        LOG(
++          "CheckerService:#updateCheck - there was a problem checking for " +
++            "updates. Exception: " +
++            e
++        );
++        let status = this.#getChannelStatus(request);
++        return this.#getCheckFailedObject(status, 200, request);
++      }
+     }
+ 
++    // Prevent downgrade from static fallback XML when client is already newer.
++    updates = updates.filter(u => {
++      if (!u?.appVersion) {
++        return false;
++      }
++      let verCmp = Services.vc.compare(u.appVersion, Services.appinfo.version);
++      if (verCmp < 0) {
++        return false;
++      }
++      if (verCmp == 0 && u.buildID && Services.appinfo.appBuildID) {
++        return u.buildID > Services.appinfo.appBuildID;
++      }
++      return true;
++    });
++
+     LOG(
+       "CheckerService:#updateCheck - number of updates available: " +
+         updates.length
+@@ -7060,6 +7155,34 @@ class Downloader {
+ 
+       deleteActiveUpdate = true;
+     }
++    if (
++      !Components.isSuccessCode(status) &&
++      status != Cr.NS_BINDING_ABORTED &&
++      status != Cr.NS_ERROR_ABORT &&
++      !this.usingBits
++    ) {
++      let fallbackUrl = this._patch.getProperty("fallbackURL");
++      if (
++        fallbackUrl &&
++        fallbackUrl.startsWith("https://") &&
++        !this._patch.getProperty("polarisFallbackTried")
++      ) {
++        LOG(
++          "Downloader:onStopRequest - primary MAR failed (" +
++            status +
++            "), failing over to fallbackURL: " +
++            fallbackUrl
++        );
++        this._patch.setProperty("polarisFallbackTried", "true");
++        this._patch.URL = fallbackUrl;
++        this._patch.finalURL = null;
++        cleanUpDownloadingUpdateDir();
++        state = STATE_DOWNLOADING;
++        deleteActiveUpdate = false;
++        shouldRegisterOnlineObserver = false;
++        shouldRetrySoon = true;
++      }
++    }
+     if (!this.usingBits) {
+       LOG(`Downloader:onStopRequest - Setting internalResult to ${status}`);
+       this._patch.setProperty("internalResult", status);
