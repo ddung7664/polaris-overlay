@@ -63,5 +63,35 @@ polaris-privacy-fpp =
     .description = Mitigates canvas, font, and hardware fingerprinting at the Gecko engine level.
 
 polaris-privacy-quad9-doh =
-    .label = Swiss no-log Quad9 DNS-over-HTTPS (DoH)
+    .label = Quad9 DNS-over-HTTPS (DoH)
     .description = Encrypts DNS queries through Quad9 (dns.quad9.net) to prevent ISP snooping and block malicious domains.
+
+polaris-bridge-sidebar-open =
+    .label = Manage sidebar features
+    .description = Choose which Polaris panels (Lighthouse, Logbook, CrewPass, Cabin, Astrolabe) appear in the sidebar.
+
+polaris-sidebar-subpage-header = Manage Sidebar Features
+
+polaris-sidebar-group =
+    .label = Sidebar panel visibility
+    .description = Enable or disable individual Polaris tools in the sidebar launcher and View menu.
+
+polaris-sidebar-lighthouse-enabled =
+    .label = Lighthouse
+    .description = Shows StelLive live streams, schedules, official links, and clip bookmarks.
+
+polaris-sidebar-logbook-enabled =
+    .label = Logbook
+    .description = Shows live notification logs and recent CHZZK / YouTube watch history.
+
+polaris-sidebar-crewpass-enabled =
+    .label = CrewPass
+    .description = Shows CHZZK follow days, subscription months, and recent member activity.
+
+polaris-sidebar-cabin-enabled =
+    .label = Cabin
+    .description = Shows the container tab manager for multi-account and workspace isolation.
+
+polaris-sidebar-astrolabe-enabled =
+    .label = Astrolabe
+    .description = Shows the 15-stream multiview and split-view launcher tool.

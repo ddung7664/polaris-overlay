@@ -1,0 +1,8 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+  <circle cx="8" cy="2" r="1" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.25"/>
+  <circle cx="8" cy="8.75" r="5.5" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.35"/>
+  <circle cx="8" cy="8.75" r="2.75" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.15" stroke-dasharray="2.2 1.8"/>
+  <path d="M8 5.25L8.95 7.8L11.5 8.75L8.95 9.7L8 12.25L7.05 9.7L4.5 8.75L7.05 7.8Z" fill="context-fill" fill-opacity="context-fill-opacity"/>
+</svg>

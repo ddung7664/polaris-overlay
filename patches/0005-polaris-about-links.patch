@@ -27,8 +27,8 @@ diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/about
          <label is="text-link" class="bottom-link" useoriginprincipal="true" href="about:license" data-l10n-id="bottomLinks-license"/>
 -        <label is="text-link" class="bottom-link" href="https://www.mozilla.org/about/legal/terms/firefox/" data-l10n-id="bottom-links-terms"/>
 -        <label is="text-link" class="bottom-link" href="https://www.mozilla.org/privacy/firefox/?utm_source=firefox-browser&#38;utm_medium=firefox-desktop&#38;utm_campaign=about-dialog" data-l10n-id="bottom-links-privacy"/>
-+        <label is="text-link" class="bottom-link" href="https://github.com/ddung7664/polaris-overlay/blob/main/TERMS.md" data-l10n-id="bottom-links-terms"/>
-+        <label is="text-link" class="bottom-link" href="https://github.com/ddung7664/polaris-overlay/blob/main/PRIVACY.md" data-l10n-id="bottom-links-privacy"/>
++        <label is="text-link" class="bottom-link" href="https://polaris.arenstudio.net/terms" data-l10n-id="bottom-links-terms"/>
++        <label is="text-link" class="bottom-link" href="https://polaris.arenstudio.net/privacy" data-l10n-id="bottom-links-privacy"/>
        </hbox>
        <description id="trademark" data-l10n-id="trademarkInfo"></description>
      </vbox>

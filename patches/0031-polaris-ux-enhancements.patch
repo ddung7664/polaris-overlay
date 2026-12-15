@@ -1,0 +1,2436 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index 61f13f1..9573644 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -3660,3 +3660,9 @@ pref("distribution.mozillaonline.ignore", true);
+ #ifdef XP_MACOSX
+   pref("browser.macAppMenu.setAsDefaultShown", false);
+ #endif
++
++// Polaris Sidebar Media Playback Card
++pref("polaris.sidebar.media_card.enabled", true);
++
++// Polaris First-Run Onboarding
++pref("polaris.onboarding.completed", false);
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index a3e767d..161ec7b 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -15,6 +15,9 @@ browser.jar:
+         content/browser/aboutRobots.css               (content/aboutRobots.css)
+         content/browser/aboutPolaris.html             (content/aboutPolaris.html)
+         content/browser/aboutPolaris.css              (content/aboutPolaris.css)
++        content/browser/polaris-onboarding.html       (content/polaris-onboarding.html)
++        content/browser/polaris-onboarding.css        (content/polaris-onboarding.css)
++        content/browser/polaris-onboarding.mjs        (content/polaris-onboarding.mjs)
+         content/browser/logos/etp-mobile.svg          (content/logos/etp-mobile.svg)
+         content/browser/logos/fxa-logo.svg            (content/logos/fxa-logo.svg)
+         content/browser/logos/ipprotection-states.svg  (content/logos/ipprotection-states.svg)
+diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/BrowserGlue.sys.mjs
+index 74d766b..05ccc4d 100644
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -815,6 +815,20 @@ BrowserGlue.prototype = {
+     );
+ 
+     this._firstWindowTelemetry(aWindow);
++
++    if (
++      !Services.prefs.getBoolPref("polaris.onboarding.completed", false) &&
++      !lazy.PrivateBrowsingUtils.isWindowPrivate(aWindow)
++    ) {
++      aWindow.setTimeout(() => {
++        if (!aWindow.closed) {
++          aWindow.openTrustedLinkIn(
++            "chrome://browser/content/polaris-onboarding.html",
++            "tab"
++          );
++        }
++      }, 350);
++    }
+   },
+ 
+   _maybeOfferProfileReset() {
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -463,7 +463,7 @@ const CONFIG_PANES = Object.freeze({
+   polaris: {
+     l10nId: "polaris-settings-header",
+     iconSrc: "chrome://branding/content/icon16.png",
+-    groupIds: ["polarisBridge", "polarisContentProtection", "polarisSonar", "polarisTender", "polarisBeacon", "polarisCompat"],
++    groupIds: ["polarisBridge", "polarisUtilities", "polarisContentProtection", "polarisSonar", "polarisTender", "polarisBeacon", "polarisCompat"],
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,
+   },
+ 
+diff --git a/browser/base/content/polaris-onboarding.html b/browser/base/content/polaris-onboarding.html
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/browser/base/content/polaris-onboarding.html
+@@ -0,0 +1,228 @@
++<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
++   - SPDX-License-Identifier: GPL-3.0-or-later -->
++
++<!doctype html>
++<html>
++  <head>
++    <meta charset="utf-8" />
++    <meta
++      http-equiv="Content-Security-Policy"
++      content="default-src resource: chrome:; style-src 'unsafe-inline' resource: chrome:; object-src 'none'; img-src data: chrome:;"
++    />
++    <meta name="color-scheme" content="light dark" />
++    <title data-l10n-id="polaris-onboarding-page-title"></title>
++    <link rel="icon" href="chrome://branding/content/icon32.png" />
++    <link rel="localization" href="branding/brand.ftl" />
++    <link rel="localization" href="browser/polaris-onboarding.ftl" />
++    <link
++      rel="stylesheet"
++      href="chrome://browser/content/polaris-onboarding.css"
++    />
++    <script
++      type="module"
++      src="chrome://browser/content/polaris-onboarding.mjs"
++    ></script>
++  </head>
++  <body>
++    <div class="aurora-bg" aria-hidden="true"></div>
++    <main class="onboarding-shell">
++      <header class="onboarding-header">
++        <div class="brand-row">
++          <img
++            class="brand-logo"
++            src="chrome://branding/content/icon64.png"
++            alt=""
++          />
++          <div>
++            <p class="eyebrow">PROJECT POLARIS</p>
++            <h1 data-l10n-id="polaris-onboarding-title"></h1>
++          </div>
++        </div>
++        <button
++          id="skip-btn"
++          type="button"
++          class="ghost-btn"
++          data-l10n-id="polaris-onboarding-skip"
++        ></button>
++      </header>
++
++      <nav class="step-pills" aria-label="Setup steps">
++        <button type="button" class="step-pill is-active" data-step="0">
++          <span class="step-num">1</span>
++          <span data-l10n-id="polaris-onboarding-step-import"></span>
++        </button>
++        <button type="button" class="step-pill" data-step="1">
++          <span class="step-num">2</span>
++          <span data-l10n-id="polaris-onboarding-step-layout"></span>
++        </button>
++        <button type="button" class="step-pill" data-step="2">
++          <span class="step-num">3</span>
++          <span data-l10n-id="polaris-onboarding-step-theme"></span>
++        </button>
++        <button type="button" class="step-pill" data-step="3">
++          <span class="step-num">4</span>
++          <span data-l10n-id="polaris-onboarding-step-beacon"></span>
++        </button>
++        <button type="button" class="step-pill" data-step="4">
++          <span class="step-num">5</span>
++          <span data-l10n-id="polaris-onboarding-step-privacy"></span>
++        </button>
++      </nav>
++
++      <section class="step-card">
++        <!-- Step 0: Import Data -->
++        <div class="step-panel is-active" data-panel="0">
++          <h2 data-l10n-id="polaris-onboarding-import-heading"></h2>
++          <p class="desc" data-l10n-id="polaris-onboarding-import-desc"></p>
++          <div class="feature-box">
++            <div class="feature-info">
++              <strong data-l10n-id="polaris-onboarding-import-box-title"></strong>
++              <span data-l10n-id="polaris-onboarding-import-box-desc"></span>
++            </div>
++            <button
++              id="import-btn"
++              type="button"
++              class="primary-btn"
++              data-l10n-id="polaris-onboarding-import-btn"
++            ></button>
++          </div>
++          <p id="import-status" class="status-note" hidden></p>
++        </div>
++
++        <!-- Step 1: Layout -->
++        <div class="step-panel" data-panel="1">
++          <h2 data-l10n-id="polaris-onboarding-layout-heading"></h2>
++          <p class="desc" data-l10n-id="polaris-onboarding-layout-desc"></p>
++          <div class="layout-grid" id="layout-grid">
++            <button type="button" class="choice-card" data-layout="horizontal">
++              <img
++                src="chrome://browser/content/preferences/browser-layout-horizontal.svg"
++                alt=""
++              />
++              <strong data-l10n-id="polaris-onboarding-layout-horizontal"></strong>
++              <span data-l10n-id="polaris-onboarding-layout-horizontal-desc"></span>
++            </button>
++            <button type="button" class="choice-card" data-layout="vertical">
++              <img
++                src="chrome://browser/content/preferences/browser-layout-vertical.svg"
++                alt=""
++              />
++              <strong data-l10n-id="polaris-onboarding-layout-vertical"></strong>
++              <span data-l10n-id="polaris-onboarding-layout-vertical-desc"></span>
++            </button>
++            <button type="button" class="choice-card" data-layout="compact">
++              <img
++                src="chrome://browser/content/preferences/polaris-layout-compact.svg"
++                alt=""
++              />
++              <strong data-l10n-id="polaris-onboarding-layout-compact"></strong>
++              <span data-l10n-id="polaris-onboarding-layout-compact-desc"></span>
++            </button>
++          </div>
++          <label class="toggle-row">
++            <div>
++              <strong data-l10n-id="polaris-onboarding-round-viewport"></strong>
++              <span data-l10n-id="polaris-onboarding-round-viewport-desc"></span>
++            </div>
++            <input type="checkbox" id="toggle-round-viewport" />
++          </label>
++        </div>
++
++        <!-- Step 2: Theme & Member Color -->
++        <div class="step-panel" data-panel="2">
++          <h2 data-l10n-id="polaris-onboarding-theme-heading"></h2>
++          <p class="desc" data-l10n-id="polaris-onboarding-theme-desc"></p>
++          <div class="bg-preset-row" id="bg-preset-grid"></div>
++          <div class="member-grid" id="member-grid"></div>
++          <label class="toggle-row">
++            <div>
++              <strong data-l10n-id="polaris-onboarding-chrome-theme"></strong>
++              <span data-l10n-id="polaris-onboarding-chrome-theme-desc"></span>
++            </div>
++            <input type="checkbox" id="toggle-chrome-theme" />
++          </label>
++        </div>
++
++        <!-- Step 3: Discord RPC (Beacon) -->
++        <div class="step-panel" data-panel="3">
++          <h2 data-l10n-id="polaris-onboarding-beacon-heading"></h2>
++          <p class="desc" data-l10n-id="polaris-onboarding-beacon-desc"></p>
++          <label class="toggle-row">
++            <div>
++              <strong data-l10n-id="polaris-onboarding-beacon-enable"></strong>
++              <span data-l10n-id="polaris-onboarding-beacon-enable-desc"></span>
++            </div>
++            <input type="checkbox" id="toggle-beacon-enabled" />
++          </label>
++          <label class="toggle-row">
++            <div>
++              <strong data-l10n-id="polaris-onboarding-beacon-privacy"></strong>
++              <span data-l10n-id="polaris-onboarding-beacon-privacy-desc"></span>
++            </div>
++            <input type="checkbox" id="toggle-beacon-privacy" />
++          </label>
++        </div>
++
++        <!-- Step 4: Privacy Shield -->
++        <div class="step-panel" data-panel="4">
++          <h2 data-l10n-id="polaris-onboarding-privacy-heading"></h2>
++          <p class="desc" data-l10n-id="polaris-onboarding-privacy-desc"></p>
++          <div class="privacy-list">
++            <label class="toggle-row">
++              <div>
++                <strong data-l10n-id="polaris-onboarding-privacy-query"></strong>
++                <span data-l10n-id="polaris-onboarding-privacy-query-desc"></span>
++              </div>
++              <input type="checkbox" id="toggle-privacy-query" />
++            </label>
++            <label class="toggle-row">
++              <div>
++                <strong data-l10n-id="polaris-onboarding-privacy-https"></strong>
++                <span data-l10n-id="polaris-onboarding-privacy-https-desc"></span>
++              </div>
++              <input type="checkbox" id="toggle-privacy-https" />
++            </label>
++            <label class="toggle-row">
++              <div>
++                <strong data-l10n-id="polaris-onboarding-privacy-tcp"></strong>
++                <span data-l10n-id="polaris-onboarding-privacy-tcp-desc"></span>
++              </div>
++              <input type="checkbox" id="toggle-privacy-tcp" />
++            </label>
++            <label class="toggle-row">
++              <div>
++                <strong data-l10n-id="polaris-onboarding-privacy-doh"></strong>
++                <span data-l10n-id="polaris-onboarding-privacy-doh-desc"></span>
++              </div>
++              <input type="checkbox" id="toggle-privacy-doh" />
++            </label>
++          </div>
++        </div>
++      </section>
++
++      <footer class="onboarding-footer">
++        <button
++          id="prev-btn"
++          type="button"
++          class="ghost-btn"
++          data-l10n-id="polaris-onboarding-prev"
++          hidden
++        ></button>
++        <div class="footer-spacer"></div>
++        <button
++          id="next-btn"
++          type="button"
++          class="primary-btn"
++          data-l10n-id="polaris-onboarding-next"
++        ></button>
++        <button
++          id="finish-btn"
++          type="button"
++          class="primary-btn"
++          data-l10n-id="polaris-onboarding-finish"
++          hidden
++        ></button>
++      </footer>
++    </main>
++  </body>
++</html>
+diff --git a/browser/base/content/polaris-onboarding.css b/browser/base/content/polaris-onboarding.css
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/browser/base/content/polaris-onboarding.css
+@@ -0,0 +1,398 @@
++/* Copyright (C) 2026 ArenStudio (Project Polaris)
++ * SPDX-License-Identifier: GPL-3.0-or-later */
++
++:root {
++  color-scheme: light dark;
++  --bg: #0b1120;
++  --surface: rgba(15, 23, 42, 0.78);
++  --surface-hover: rgba(30, 41, 59, 0.9);
++  --border: rgba(148, 163, 184, 0.22);
++  --text: #f8fafc;
++  --muted: #94a3b8;
++  --accent: #38bdf8;
++  --accent-2: #34d399;
++}
++
++@media (prefers-color-scheme: light) {
++  :root {
++    --bg: #f1f5f9;
++    --surface: rgba(255, 255, 255, 0.88);
++    --surface-hover: #ffffff;
++    --border: rgba(15, 23, 42, 0.12);
++    --text: #0f172a;
++    --muted: #475569;
++    --accent: #0284c7;
++    --accent-2: #059669;
++  }
++}
++
++* {
++  box-sizing: border-box;
++}
++
++body {
++  margin: 0;
++  min-height: 100vh;
++  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
++  background: var(--bg);
++  color: var(--text);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 24px;
++  word-break: keep-all;
++}
++
++.aurora-bg {
++  position: fixed;
++  inset: 0;
++  z-index: -1;
++  background:
++    radial-gradient(circle at 18% 20%, rgba(52, 211, 153, 0.2), transparent 45%),
++    radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.22), transparent 45%),
++    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.16), transparent 50%);
++}
++
++.onboarding-shell {
++  width: 100%;
++  max-width: 820px;
++  background: var(--surface);
++  backdrop-filter: blur(20px);
++  border: 1px solid var(--border);
++  border-radius: 20px;
++  padding: 28px 32px;
++  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
++  display: flex;
++  flex-direction: column;
++  gap: 20px;
++}
++
++.onboarding-header {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++}
++
++.brand-row {
++  display: flex;
++  align-items: center;
++  gap: 14px;
++}
++
++.brand-logo {
++  width: 44px;
++  height: 44px;
++  border-radius: 12px;
++}
++
++.eyebrow {
++  margin: 0 0 2px;
++  font-size: 11px;
++  font-weight: 700;
++  letter-spacing: 0.12em;
++  color: var(--accent);
++}
++
++.onboarding-header h1 {
++  margin: 0;
++  font-size: 20px;
++  font-weight: 700;
++}
++
++.step-pills {
++  display: grid;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  gap: 8px;
++}
++
++.step-pill {
++  border: 1px solid var(--border);
++  background: transparent;
++  color: var(--muted);
++  border-radius: 10px;
++  padding: 8px 10px;
++  font-size: 12px;
++  font-weight: 600;
++  cursor: pointer;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 6px;
++  transition: all 140ms ease;
++}
++
++.step-pill:hover {
++  background: var(--surface-hover);
++  color: var(--text);
++}
++
++.step-pill.is-active {
++  border-color: var(--accent);
++  background: color-mix(in srgb, var(--accent) 16%, transparent);
++  color: var(--text);
++}
++
++.step-num {
++  width: 18px;
++  height: 18px;
++  border-radius: 50%;
++  background: color-mix(in srgb, currentColor 14%, transparent);
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  font-size: 11px;
++}
++
++.step-card {
++  min-height: 290px;
++  padding: 4px 0;
++}
++
++.step-panel {
++  display: none;
++  flex-direction: column;
++  gap: 14px;
++}
++
++.step-panel.is-active {
++  display: flex;
++}
++
++.step-panel h2 {
++  margin: 0;
++  font-size: 18px;
++}
++
++.desc {
++  margin: 0;
++  font-size: 13.5px;
++  color: var(--muted);
++  line-height: 1.5;
++}
++
++.feature-box {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++  padding: 18px;
++  border-radius: 14px;
++  border: 1px solid var(--border);
++  background: color-mix(in srgb, currentColor 4%, transparent);
++}
++
++.feature-info {
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++}
++
++.feature-info strong {
++  font-size: 14px;
++}
++
++.feature-info span {
++  font-size: 12.5px;
++  color: var(--muted);
++}
++
++.layout-grid {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 12px;
++}
++
++.choice-card {
++  border: 1.5px solid var(--border);
++  background: color-mix(in srgb, currentColor 3%, transparent);
++  color: inherit;
++  border-radius: 14px;
++  padding: 14px;
++  cursor: pointer;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  text-align: center;
++  gap: 8px;
++  transition: all 140ms ease;
++}
++
++.choice-card img {
++  width: 100%;
++  max-width: 110px;
++  height: 68px;
++  object-fit: contain;
++}
++
++.choice-card strong {
++  font-size: 13.5px;
++}
++
++.choice-card span {
++  font-size: 11.5px;
++  color: var(--muted);
++  line-height: 1.4;
++}
++
++.choice-card.is-selected {
++  border-color: var(--accent);
++  background: color-mix(in srgb, var(--accent) 14%, transparent);
++}
++
++.bg-preset-row {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++}
++
++.bg-preset-chip {
++  border: 1.5px solid var(--border);
++  background: color-mix(in srgb, currentColor 4%, transparent);
++  color: inherit;
++  border-radius: 10px;
++  padding: 7px 12px;
++  cursor: pointer;
++  display: inline-flex;
++  align-items: center;
++  gap: 8px;
++  font-size: 12.5px;
++  font-weight: 600;
++  transition: all 120ms ease;
++}
++
++.bg-preset-chip.is-selected {
++  border-color: var(--accent);
++  background: color-mix(in srgb, var(--accent) 18%, transparent);
++}
++
++.bg-preset-swatch {
++  width: 14px;
++  height: 14px;
++  border-radius: 50%;
++  border: 1px solid rgba(255, 255, 255, 0.25);
++  flex-shrink: 0;
++}
++
++.member-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
++  gap: 8px;
++  max-height: 210px;
++  overflow-y: auto;
++  padding-right: 4px;
++}
++
++.member-chip {
++  border: 1.5px solid var(--border);
++  background: color-mix(in srgb, currentColor 4%, transparent);
++  color: inherit;
++  border-radius: 10px;
++  padding: 8px 10px;
++  cursor: pointer;
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  font-size: 12.5px;
++  font-weight: 600;
++  transition: all 120ms ease;
++}
++
++.member-chip.is-selected {
++  border-color: var(--chip-color, var(--accent));
++  background: color-mix(in srgb, var(--chip-color, var(--accent)) 20%, transparent);
++}
++
++.member-swatch {
++  width: 12px;
++  height: 12px;
++  border-radius: 50%;
++  background: var(--chip-color, var(--accent));
++  flex-shrink: 0;
++}
++
++.privacy-list {
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
++}
++
++.toggle-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++  padding: 12px 14px;
++  border-radius: 12px;
++  border: 1px solid var(--border);
++  background: color-mix(in srgb, currentColor 3%, transparent);
++  cursor: pointer;
++}
++
++.toggle-row strong {
++  display: block;
++  font-size: 13.5px;
++  margin-bottom: 2px;
++}
++
++.toggle-row span {
++  display: block;
++  font-size: 12px;
++  color: var(--muted);
++}
++
++.toggle-row input[type="checkbox"] {
++  width: 18px;
++  height: 18px;
++  accent-color: var(--accent);
++  flex-shrink: 0;
++  cursor: pointer;
++}
++
++.status-note {
++  margin: 0;
++  font-size: 12.5px;
++  color: var(--accent-2);
++}
++
++.onboarding-footer {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding-top: 8px;
++  border-top: 1px solid var(--border);
++}
++
++.footer-spacer {
++  flex: 1;
++}
++
++.primary-btn,
++.ghost-btn {
++  border-radius: 10px;
++  padding: 9px 18px;
++  font-size: 13.5px;
++  font-weight: 600;
++  cursor: pointer;
++  border: 1px solid transparent;
++  transition: all 120ms ease;
++}
++
++.primary-btn {
++  background: linear-gradient(135deg, var(--accent-2), var(--accent));
++  color: #ffffff;
++}
++
++.primary-btn:hover {
++  filter: brightness(1.06);
++}
++
++.ghost-btn {
++  background: transparent;
++  border-color: var(--border);
++  color: var(--text);
++}
++
++.ghost-btn:hover {
++  background: var(--surface-hover);
++}
+diff --git a/browser/base/content/polaris-onboarding.mjs b/browser/base/content/polaris-onboarding.mjs
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/browser/base/content/polaris-onboarding.mjs
+@@ -0,0 +1,315 @@
++/* Copyright (C) 2026 ArenStudio (Project Polaris)
++ * SPDX-License-Identifier: GPL-3.0-or-later */
++
++const lazy = {};
++ChromeUtils.defineESModuleGetters(lazy, {
++  MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
++  PolarisSonar: "resource:///modules/PolarisSonar.sys.mjs",
++});
++
++const FALLBACK_MEMBERS = [
++  { id: "ayatsuno-yuni", name: "아야츠노 유니", color: "#B77DE4" },
++  { id: "sakihane-fuya", name: "사키하네 후야", color: "#5C437C" },
++  { id: "neneko-mashiro", name: "네네코 마시로", color: "#757875" },
++  { id: "akane-lize", name: "아카네 리제", color: "#D34344" },
++  { id: "shirayuki-hina", name: "시라유키 히나", color: "#DFB387" },
++  { id: "arahashi-tabi", name: "아라하시 타비", color: "#50D3F0" },
++  { id: "tenko-shibuki", name: "텐코 시부키", color: "#9B89BD" },
++  { id: "hanako-nana", name: "하나코 나나", color: "#FF8CA1" },
++  { id: "yuzuha-riko", name: "유즈하 리코", color: "#6DD65C" },
++  { id: "aokumo-rin", name: "아오쿠모 린", color: "#7299F4" },
++  { id: "shizuki-toa", name: "시즈키 토아", color: "#BC43A4" },
++  { id: "cogane-rang", name: "코가네 랑", color: "#C19731" },
++  { id: "hanayo-hiyori", name: "하나요 히요리", color: "#F89BBD" },
++  { id: "tokino-mary", name: "토키노 마리", color: "#D9BE69" },
++];
++
++const TOTAL_STEPS = 5;
++let currentStep = 0;
++
++function setStep(idx) {
++  currentStep = Math.max(0, Math.min(TOTAL_STEPS - 1, idx));
++  document.querySelectorAll(".step-pill").forEach(pill => {
++    pill.classList.toggle("is-active", Number(pill.dataset.step) === currentStep);
++  });
++  document.querySelectorAll(".step-panel").forEach(panel => {
++    panel.classList.toggle(
++      "is-active",
++      Number(panel.dataset.panel) === currentStep
++    );
++  });
++  document.getElementById("prev-btn").hidden = currentStep === 0;
++  document.getElementById("next-btn").hidden = currentStep === TOTAL_STEPS - 1;
++  document.getElementById("finish-btn").hidden = currentStep !== TOTAL_STEPS - 1;
++}
++
++function getCurrentLayout() {
++  if (!Services.prefs.getBoolPref("sidebar.verticalTabs", false)) {
++    return "horizontal";
++  }
++  const vis = Services.prefs.getStringPref("sidebar.visibility", "always-show");
++  return vis === "expand-on-hover" ? "compact" : "vertical";
++}
++
++function highlightLayout(layout) {
++  document.querySelectorAll("#layout-grid .choice-card").forEach(card => {
++    card.classList.toggle("is-selected", card.dataset.layout === layout);
++  });
++}
++
++function applyLayout(layout) {
++  if (layout === "horizontal") {
++    Services.prefs.setBoolPref("sidebar.verticalTabs", false);
++    Services.prefs.setBoolPref("sidebar.expandOnHover", false);
++    Services.prefs.setStringPref("sidebar.visibility", "always-show");
++  } else if (layout === "compact") {
++    Services.prefs.setBoolPref("sidebar.revamp", true);
++    Services.prefs.setBoolPref("sidebar.verticalTabs", true);
++    Services.prefs.setBoolPref("sidebar.expandOnHover", true);
++    Services.prefs.setStringPref("sidebar.visibility", "expand-on-hover");
++  } else {
++    Services.prefs.setBoolPref("sidebar.revamp", true);
++    Services.prefs.setBoolPref("sidebar.verticalTabs", true);
++    Services.prefs.setBoolPref("sidebar.expandOnHover", false);
++    Services.prefs.setStringPref("sidebar.visibility", "always-show");
++  }
++  highlightLayout(layout);
++}
++
++function renderBgPresets() {
++  const row = document.getElementById("bg-preset-grid");
++  if (!row) {
++    return;
++  }
++  while (row.firstChild) {
++    row.firstChild.remove();
++  }
++  const presets = [
++    {
++      id: "minimal",
++      l10nId: "polaris-onboarding-bg-minimal",
++      bg: "linear-gradient(135deg, #f5f7fb 50%, #11131b 50%)",
++    },
++    {
++      id: "polaris-aurora",
++      l10nId: "polaris-onboarding-bg-aurora",
++      bg: "radial-gradient(circle at 25% 25%, #34d399, transparent 60%), linear-gradient(145deg, #f8fafc, #e0f2fe)",
++    },
++    {
++      id: "polaris-night",
++      l10nId: "polaris-onboarding-bg-night",
++      bg: "radial-gradient(circle at 30% 30%, #6366f1, #0b1020 78%)",
++    },
++    {
++      id: "aurora-mist",
++      l10nId: "polaris-onboarding-bg-mist",
++      bg: "linear-gradient(135deg, #0d9488, #312e81)",
++    },
++  ];
++  const current = Services.prefs.getStringPref(
++    "polaris.starmap.bg_preset",
++    "minimal"
++  );
++  for (const p of presets) {
++    const btn = document.createElement("button");
++    btn.type = "button";
++    btn.className = "bg-preset-chip" + (current === p.id ? " is-selected" : "");
++    btn.dataset.preset = p.id;
++    const sw = document.createElement("span");
++    sw.className = "bg-preset-swatch";
++    sw.style.background = p.bg;
++    const lbl = document.createElement("span");
++    document.l10n.setAttributes(lbl, p.l10nId);
++    btn.append(sw, lbl);
++    btn.addEventListener("click", () => {
++      Services.prefs.setStringPref("polaris.starmap.bg_preset", p.id);
++      row.querySelectorAll(".bg-preset-chip").forEach(c => {
++        c.classList.toggle("is-selected", c.dataset.preset === p.id);
++      });
++    });
++    row.appendChild(btn);
++  }
++}
++
++function renderMembers() {
++  const grid = document.getElementById("member-grid");
++  while (grid.firstChild) {
++    grid.firstChild.remove();
++  }
++  let members = FALLBACK_MEMBERS;
++  try {
++    const snap = lazy.PolarisSonar.getSnapshot();
++    if (Array.isArray(snap?.channels) && snap.channels.length) {
++      members = snap.channels.map(c => ({
++        id: c.key,
++        name: c.name || c.key,
++        color: c.personalColor || "#38bdf8",
++      }));
++    }
++  } catch {}
++
++  const currentTheme = Services.prefs.getStringPref(
++    "polaris.starmap.member_theme",
++    ""
++  );
++
++  const makeChip = (id, label, color, l10nId = "") => {
++    const btn = document.createElement("button");
++    btn.type = "button";
++    btn.className = "member-chip" + (currentTheme === id ? " is-selected" : "");
++    btn.dataset.member = id;
++    btn.style.setProperty("--chip-color", color);
++    const swatch = document.createElement("span");
++    swatch.className = "member-swatch";
++    const text = document.createElement("span");
++    if (l10nId) {
++      document.l10n.setAttributes(text, l10nId);
++    } else {
++      text.textContent = label;
++    }
++    btn.append(swatch, text);
++    btn.addEventListener("click", () => {
++      Services.prefs.setStringPref("polaris.starmap.member_theme", id);
++      grid.querySelectorAll(".member-chip").forEach(c => {
++        c.classList.toggle("is-selected", c.dataset.member === id);
++      });
++    });
++    return btn;
++  };
++
++  grid.appendChild(
++    makeChip("", "Default", "#94a3b8", "polaris-onboarding-theme-none")
++  );
++  grid.appendChild(
++    makeChip(
++      "polaris-aurora",
++      "Polaris Aurora",
++      "#34d399",
++      "polaris-onboarding-bg-aurora"
++    )
++  );
++  for (const m of members) {
++    grid.appendChild(makeChip(m.id, m.name, m.color));
++  }
++}
++
++function bindToggle(id, getVal, setVal) {
++  const el = document.getElementById(id);
++  if (!el) {
++    return;
++  }
++  el.checked = Boolean(getVal());
++  el.addEventListener("change", () => setVal(el.checked));
++}
++
++function completeOnboarding() {
++  Services.prefs.setBoolPref("polaris.onboarding.completed", true);
++  window.location.href = "about:newtab";
++}
++
++function init() {
++  document.querySelectorAll(".step-pill").forEach(pill => {
++    pill.addEventListener("click", () => setStep(Number(pill.dataset.step)));
++  });
++
++  document
++    .getElementById("prev-btn")
++    .addEventListener("click", () => setStep(currentStep - 1));
++  document
++    .getElementById("next-btn")
++    .addEventListener("click", () => setStep(currentStep + 1));
++  document
++    .getElementById("finish-btn")
++    .addEventListener("click", completeOnboarding);
++  document
++    .getElementById("skip-btn")
++    .addEventListener("click", completeOnboarding);
++
++  document.getElementById("import-btn").addEventListener("click", () => {
++    const topWin = window.browsingContext?.topChromeWindow || window;
++    lazy.MigrationUtils.showMigrationWizard(topWin, {
++      entrypoint: lazy.MigrationUtils.MIGRATION_ENTRYPOINTS.FIRSTRUN,
++    });
++    document.getElementById("import-status").hidden = false;
++    document.l10n.setAttributes(
++      document.getElementById("import-status"),
++      "polaris-onboarding-import-launched"
++    );
++  });
++
++  highlightLayout(getCurrentLayout());
++  document.querySelectorAll("#layout-grid .choice-card").forEach(card => {
++    card.addEventListener("click", () => applyLayout(card.dataset.layout));
++  });
++
++  window.addEventListener("pagehide", () => {
++    Services.prefs.setBoolPref("polaris.onboarding.completed", true);
++  });
++
++  bindToggle(
++    "toggle-round-viewport",
++    () => Services.prefs.getBoolPref("sidebar.revamp.round-content-area", true),
++    v => Services.prefs.setBoolPref("sidebar.revamp.round-content-area", v)
++  );
++
++  renderBgPresets();
++  renderMembers();
++  bindToggle(
++    "toggle-chrome-theme",
++    () => Services.prefs.getBoolPref("polaris.starmap.chrome_theme", true),
++    v => Services.prefs.setBoolPref("polaris.starmap.chrome_theme", v)
++  );
++
++  bindToggle(
++    "toggle-beacon-enabled",
++    () => Services.prefs.getBoolPref("polaris.beacon.enabled", true),
++    v => Services.prefs.setBoolPref("polaris.beacon.enabled", v)
++  );
++  bindToggle(
++    "toggle-beacon-privacy",
++    () => Services.prefs.getBoolPref("polaris.beacon.privacy_mode", false),
++    v => Services.prefs.setBoolPref("polaris.beacon.privacy_mode", v)
++  );
++
++  bindToggle(
++    "toggle-privacy-query",
++    () => Services.prefs.getBoolPref("privacy.query_stripping.enabled", true),
++    v => {
++      Services.prefs.setBoolPref("privacy.query_stripping.enabled", v);
++      Services.prefs.setBoolPref("privacy.query_stripping.enabled.pbmode", v);
++    }
++  );
++  bindToggle(
++    "toggle-privacy-https",
++    () => Services.prefs.getBoolPref("dom.security.https_only_mode", true),
++    v => Services.prefs.setBoolPref("dom.security.https_only_mode", v)
++  );
++  bindToggle(
++    "toggle-privacy-tcp",
++    () => Services.prefs.getIntPref("network.cookie.cookieBehavior", 5) === 5,
++    v => Services.prefs.setIntPref("network.cookie.cookieBehavior", v ? 5 : 4)
++  );
++  bindToggle(
++    "toggle-privacy-doh",
++    () => {
++      const m = Services.prefs.getIntPref("network.trr.mode", 2);
++      return m === 2 || m === 3;
++    },
++    v => {
++      if (
++        v &&
++        !Services.prefs.getStringPref("network.trr.uri", "").trim()
++      ) {
++        Services.prefs.setStringPref(
++          "network.trr.uri",
++          "https://dns.quad9.net/dns-query"
++        );
++      }
++      Services.prefs.setIntPref("network.trr.mode", v ? 2 : 0);
++    }
++  );
++
++  setStep(0);
++}
++
++document.addEventListener("DOMContentLoaded", init);
+diff --git a/browser/locales/en-US/browser/polaris-onboarding.ftl b/browser/locales/en-US/browser/polaris-onboarding.ftl
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/browser/locales/en-US/browser/polaris-onboarding.ftl
+@@ -0,0 +1,62 @@
++# Copyright (C) 2026 ArenStudio (Project Polaris)
++# SPDX-License-Identifier: GPL-3.0-or-later
++
++polaris-onboarding-page-title = Welcome to Polaris
++polaris-onboarding-title = Welcome to Polaris
++polaris-onboarding-skip = Skip setup
++polaris-onboarding-prev = Back
++polaris-onboarding-next = Next
++polaris-onboarding-finish = Start Navigating
++
++polaris-onboarding-step-import = Import
++polaris-onboarding-step-layout = Layout
++polaris-onboarding-step-theme = Theme
++polaris-onboarding-step-beacon = Discord RPC
++polaris-onboarding-step-privacy = Privacy
++
++polaris-onboarding-import-heading = Bring your bookmarks and data
++polaris-onboarding-import-desc = Import bookmarks, saved passwords, and browsing history from Chrome, Edge, Whale, or Firefox.
++polaris-onboarding-import-box-title = Browser Migration Wizard
++polaris-onboarding-import-box-desc = Everything stays local on your PC. You can also import later in Settings.
++polaris-onboarding-import-btn = Import Data…
++polaris-onboarding-import-launched = Migration wizard opened. Continue when finished.
++
++polaris-onboarding-layout-heading = Choose your tab layout
++polaris-onboarding-layout-desc = Switch anytime in Polaris Bridge settings.
++polaris-onboarding-layout-horizontal = Horizontal Tabs
++polaris-onboarding-layout-horizontal-desc = Classic top tab bar with sidebar launcher
++polaris-onboarding-layout-vertical = Vertical Tabs
++polaris-onboarding-layout-vertical-desc = Clean left tab rail for multitasking
++polaris-onboarding-layout-compact = Compact Vertical
++polaris-onboarding-layout-compact-desc = Expands on hover to maximize screen space
++polaris-onboarding-round-viewport = Rounded content viewport
++polaris-onboarding-round-viewport-desc = Adds subtle Zen-style framing around web pages.
++
++polaris-onboarding-theme-heading = Personalize StarMap & Chrome Theme
++polaris-onboarding-theme-desc = Pick a StarMap background preset and optional accent color for your new tab and browser toolbar.
++polaris-onboarding-theme-none = Default (None)
++polaris-onboarding-bg-minimal = Minimal (Default)
++polaris-onboarding-bg-aurora = Polaris Aurora
++polaris-onboarding-bg-night = Polaris Night
++polaris-onboarding-bg-space = Deep Space
++polaris-onboarding-bg-mist = Aurora Mist
++polaris-onboarding-chrome-theme = Sync member accent to browser toolbar
++polaris-onboarding-chrome-theme-desc = Applies your chosen member color subtly to tabs, address bar, and sidebar.
++
++polaris-onboarding-beacon-heading = Discord Rich Presence (Beacon)
++polaris-onboarding-beacon-desc = Share what CHZZK stream, YouTube video, or Astrolabe multiview you are watching locally with Discord.
++polaris-onboarding-beacon-enable = Enable Discord Rich Presence
++polaris-onboarding-beacon-enable-desc = Connects directly via local Discord IPC without any external server. Private windows are always excluded.
++polaris-onboarding-beacon-privacy = Privacy mode (hide stream/video titles)
++polaris-onboarding-beacon-privacy-desc = Shows only the platform name without specific stream or video titles.
++
++polaris-onboarding-privacy-heading = Privacy Shield Defaults
++polaris-onboarding-privacy-desc = Polaris enables strong tracking protection by default. Review or adjust below.
++polaris-onboarding-privacy-query = Strip tracking query parameters
++polaris-onboarding-privacy-query-desc = Removes fbclid, utm_*, and similar tracking tokens from URLs.
++polaris-onboarding-privacy-https = HTTPS-Only Mode
++polaris-onboarding-privacy-https-desc = Automatically upgrades connections to encrypted HTTPS.
++polaris-onboarding-privacy-tcp = Total Cookie Protection
++polaris-onboarding-privacy-tcp-desc = Isolates cookies per site to block cross-site tracking.
++polaris-onboarding-privacy-doh = Quad9 DNS-over-HTTPS (DoH)
++polaris-onboarding-privacy-doh-desc = Encrypts DNS lookups and blocks known malicious domains.
+diff --git a/browser/locales/ko/browser/polaris-onboarding.ftl b/browser/locales/ko/browser/polaris-onboarding.ftl
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/browser/locales/ko/browser/polaris-onboarding.ftl
+@@ -0,0 +1,62 @@
++# Copyright (C) 2026 ArenStudio (Project Polaris)
++# SPDX-License-Identifier: GPL-3.0-or-later
++
++polaris-onboarding-page-title = Polaris 시작하기
++polaris-onboarding-title = Polaris에 오신 것을 환영합니다
++polaris-onboarding-skip = 건너뛰기
++polaris-onboarding-prev = 이전
++polaris-onboarding-next = 다음
++polaris-onboarding-finish = 항해 시작하기
++
++polaris-onboarding-step-import = 데이터 가져오기
++polaris-onboarding-step-layout = 레이아웃
++polaris-onboarding-step-theme = 테마
++polaris-onboarding-step-beacon = Discord RPC
++polaris-onboarding-step-privacy = 프라이버시
++
++polaris-onboarding-import-heading = 기존 브라우저 데이터 가져오기
++polaris-onboarding-import-desc = Chrome, Edge, 웨일, Firefox에서 쓰던 북마크·비밀번호·방문 기록을 바로 가져올 수 있습니다.
++polaris-onboarding-import-box-title = 브라우저 데이터 가져오기 마법사
++polaris-onboarding-import-box-desc = 모든 데이터는 로컬 PC 내에서만 처리되며, 나중에 설정에서도 다시 실행할 수 있습니다.
++polaris-onboarding-import-btn = 데이터 가져오기…
++polaris-onboarding-import-launched = 가져오기 마법사를 열었습니다. 완료 후 다음 단계로 이동하세요.
++
++polaris-onboarding-layout-heading = 선호하는 탭 레이아웃 선택
++polaris-onboarding-layout-desc = 설정(Polaris 브릿지)에서 언제든 다시 바꿀 수 있습니다.
++polaris-onboarding-layout-horizontal = 가로 탭 (기본)
++polaris-onboarding-layout-horizontal-desc = 익숙한 상단 탭 바와 사이드바 런처
++polaris-onboarding-layout-vertical = 세로 탭
++polaris-onboarding-layout-vertical-desc = 넓은 화면에 최적화된 좌측 세로 탭 레일
++polaris-onboarding-layout-compact = 컴팩트 세로 탭
++polaris-onboarding-layout-compact-desc = 마우스를 올릴 때만 펼쳐지는 몰입형 레이아웃
++polaris-onboarding-round-viewport = 둥근 콘텐츠 뷰포트
++polaris-onboarding-round-viewport-desc = 웹 페이지 영역에 Zen 스타일의 부드러운 모서리 프레임을 적용합니다.
++
++polaris-onboarding-theme-heading = 스타맵 & 브라우저 테마 설정
++polaris-onboarding-theme-desc = 새 탭(StarMap) 배경 프리셋과 툴바에 적용할 포인트 컬러를 선택하세요.
++polaris-onboarding-theme-none = 기본 (없음)
++polaris-onboarding-bg-minimal = 미니멀 (기본)
++polaris-onboarding-bg-aurora = 폴라리스 오로라
++polaris-onboarding-bg-night = 폴라리스 나이트
++polaris-onboarding-bg-space = 딥 스페이스
++polaris-onboarding-bg-mist = 오로라 미스트
++polaris-onboarding-chrome-theme = 멤버 컬러를 브라우저 툴바에 연동
++polaris-onboarding-chrome-theme-desc = 선택한 멤버의 퍼스널 컬러를 탭·주소창·사이드바에 은은하게 반영합니다.
++
++polaris-onboarding-beacon-heading = Discord 활동 상태 (Beacon)
++polaris-onboarding-beacon-desc = 시청 중인 치지직 방송·유튜브 영상·아스트롤라베 멀티뷰 상태를 로컬 Discord에 표시합니다.
++polaris-onboarding-beacon-enable = Discord Rich Presence 사용
++polaris-onboarding-beacon-enable-desc = 외부 서버 없이 로컬 Discord IPC로만 통신하며, 사생활 보호 창은 항상 제외됩니다.
++polaris-onboarding-beacon-privacy = 프라이버시 모드 (제목 숨김)
++polaris-onboarding-beacon-privacy-desc = 방송이나 영상의 세부 제목 대신 플랫폼 이름만 표시합니다.
++
++polaris-onboarding-privacy-heading = 프라이버시 방어막 기본 설정
++polaris-onboarding-privacy-desc = Polaris는 추적 차단과 암호화 연결을 기본으로 활성화합니다. 필요에 따라 조정하세요.
++polaris-onboarding-privacy-query = 추적 매개변수 자동 제거
++polaris-onboarding-privacy-query-desc = URL의 fbclid, utm_* 등 광고 추적 파라미터를 자동으로 지웁니다.
++polaris-onboarding-privacy-https = HTTPS-Only 모드
++polaris-onboarding-privacy-https-desc = 모든 웹 연결을 암호화된 HTTPS로 우선 업그레이드합니다.
++polaris-onboarding-privacy-tcp = 전체 쿠키 보호 (TCP)
++polaris-onboarding-privacy-tcp-desc = 사이트별로 쿠키를 격리해 교차 사이트 추적을 차단합니다.
++polaris-onboarding-privacy-doh = Quad9 DNS-over-HTTPS (DoH)
++polaris-onboarding-privacy-doh-desc = DNS 조회를 암호화하고 알려진 악성 도메인 접근을 차단합니다.
+diff --git a/browser/components/preferences/config/polaris.mjs b/browser/components/preferences/config/polaris.mjs
+index d978dd2..374cdf7 100644
+--- a/browser/components/preferences/config/polaris.mjs
++++ b/browser/components/preferences/config/polaris.mjs
+@@ -7,6 +7,7 @@ import { SettingGroupManager } from "chrome://browser/content/preferences/config
+ const lazy = {};
+ ChromeUtils.defineESModuleGetters(lazy, {
+   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
++  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
+   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
+   PolarisTender: "resource:///modules/PolarisTender.sys.mjs",
+ });
+@@ -886,6 +887,7 @@ Preferences.addAll([
+   { id: "polaris.sidebar.crewpass.enabled", type: "bool" },
+   { id: "polaris.sidebar.cabin.enabled", type: "bool" },
+   { id: "polaris.sidebar.astrolabe.enabled", type: "bool" },
++  { id: "polaris.sidebar.media_card.enabled", type: "bool" },
+ ]);
+ 
+ Preferences.addSetting(
+@@ -1014,7 +1016,7 @@ function registerSidebarToolSetting({ id, pref, toolId }) {
+             .split(",")
+             .map(s => s.trim())
+             .filter(Boolean);
+-          if (tools.length && !tools.includes(toolId)) {
++          if (!tools.includes(toolId)) {
+             tools.push(toolId);
+             Services.prefs.setStringPref("sidebar.main.tools", tools.join(","));
+           }
+@@ -1055,6 +1057,11 @@ registerSidebarToolSetting({
+   toolId: "astrolabe",
+ });
+ 
++Preferences.addSetting({
++  id: "polarisSidebarMediaCardEnabled",
++  pref: "polaris.sidebar.media_card.enabled",
++});
++
+ Preferences.addSetting({
+   id: "polarisMediaRulesEditor",
+   get: () => "",
+@@ -1366,6 +1373,150 @@ Preferences.addSetting({
+   },
+ });
+ 
++Preferences.addSetting({
++  id: "polarisBridgeOnboardingOpen",
++  onUserClick: () => {
++    const topWin = window.browsingContext?.topChromeWindow || window;
++    topWin.openTrustedLinkIn(
++      "chrome://browser/content/polaris-onboarding.html",
++      "tab"
++    );
++  },
++});
++
++registerPrivacyPrefSetting({
++  id: "polarisUtilityScreenshotEnabled",
++  pref: "screenshots.browser.component.enabled",
++  get: () =>
++    Services.prefs.getBoolPref("screenshots.browser.component.enabled", true),
++  set: checked => {
++    Services.prefs.setBoolPref("screenshots.browser.component.enabled", checked);
++  },
++});
++
++Preferences.addSetting(
++  class extends Preferences.AsyncSetting {
++    static id = "polarisUtilityScreenshotToolbar";
++
++    setup() {
++      const listener = {
++        onWidgetAdded: widgetId => {
++          if (widgetId === "screenshot-button") {
++            this.emitChange();
++          }
++        },
++        onWidgetRemoved: widgetId => {
++          if (widgetId === "screenshot-button") {
++            this.emitChange();
++          }
++        },
++      };
++      lazy.CustomizableUI.addListener(listener);
++      return () => lazy.CustomizableUI.removeListener(listener);
++    }
++
++    async get() {
++      return Boolean(
++        lazy.CustomizableUI.getPlacementOfWidget("screenshot-button")
++      );
++    }
++
++    async set(checked) {
++      if (checked) {
++        lazy.CustomizableUI.addWidgetToArea(
++          "screenshot-button",
++          lazy.CustomizableUI.AREA_NAVBAR
++        );
++      } else {
++        lazy.CustomizableUI.removeWidgetFromArea("screenshot-button");
++      }
++      this.emitChange();
++    }
++  }
++);
++
++registerPrivacyPrefSetting({
++  id: "polarisUtilityTranslationsEnabled",
++  pref: "browser.translations.enable",
++  get: () => Services.prefs.getBoolPref("browser.translations.enable", true),
++  set: checked => {
++    Services.prefs.setBoolPref("browser.translations.enable", checked);
++  },
++});
++
++registerPrivacyPrefSetting({
++  id: "polarisUtilityTranslationsAutoPopup",
++  pref: "browser.translations.automaticallyPopup",
++  get: () =>
++    Services.prefs.getBoolPref("browser.translations.automaticallyPopup", true),
++  set: checked => {
++    Services.prefs.setBoolPref("browser.translations.automaticallyPopup", checked);
++  },
++});
++
++Preferences.addSetting({
++  id: "polarisUtilityTranslationsManage",
++  onUserClick: () => {
++    window.gotoPref("translations");
++  },
++});
++
++registerPrivacyPrefSetting({
++  id: "polarisUtilityTabUnloadEnabled",
++  pref: "browser.tabs.unloadOnLowMemory",
++  get: () => Services.prefs.getBoolPref("browser.tabs.unloadOnLowMemory", true),
++  set: checked => {
++    Services.prefs.setBoolPref("browser.tabs.unloadOnLowMemory", checked);
++  },
++});
++
++Preferences.addSetting(
++  class extends Preferences.AsyncSetting {
++    static id = "polarisUtilityTabUnloadDelay";
++
++    setup() {
++      const observer = { observe: () => this.emitChange() };
++      Services.prefs.addObserver(
++        "browser.tabs.min_inactive_duration_before_unload",
++        observer
++      );
++      return () =>
++        Services.prefs.removeObserver(
++          "browser.tabs.min_inactive_duration_before_unload",
++          observer
++        );
++    }
++
++    async get() {
++      return String(
++        Services.prefs.getIntPref(
++          "browser.tabs.min_inactive_duration_before_unload",
++          600000
++        )
++      );
++    }
++
++    async set(val) {
++      const ms = parseInt(val, 10);
++      if (Number.isFinite(ms) && ms >= 60000) {
++        Services.prefs.setIntPref(
++          "browser.tabs.min_inactive_duration_before_unload",
++          ms
++        );
++      }
++      this.emitChange();
++    }
++  }
++);
++
++Preferences.addSetting({
++  id: "polarisUtilityTabUnloadStatus",
++  onUserClick: () => {
++    const topWin = window.browsingContext?.topChromeWindow || window;
++    topWin.openTrustedLinkIn("about:unloads", "tab");
++  },
++});
++
+ Preferences.addSetting({
+   id: "polarisTenderEnabled",
+   pref: "polaris.tender.enabled",
+@@ -1494,6 +1645,11 @@ SettingGroupManager.registerGroups({
+         l10nId: "polaris-bridge-import-data",
+         control: "moz-box-button",
+       },
++      {
++        id: "polarisBridgeOnboardingOpen",
++        l10nId: "polaris-bridge-onboarding-open",
++        control: "moz-box-button",
++      },
+       {
+         id: "polarisBridgeSidebarOpen",
+         l10nId: "polaris-bridge-sidebar-open",
+@@ -1501,6 +1657,58 @@ SettingGroupManager.registerGroups({
+       },
+     ],
+   },
++  polarisUtilities: {
++    l10nId: "polaris-utilities-group",
++    headingLevel: 2,
++    items: [
++      {
++        id: "polarisUtilityScreenshotEnabled",
++        l10nId: "polaris-utility-screenshot-enabled",
++        control: "moz-toggle",
++      },
++      {
++        id: "polarisUtilityScreenshotToolbar",
++        l10nId: "polaris-utility-screenshot-toolbar",
++        control: "moz-toggle",
++      },
++      {
++        id: "polarisUtilityTranslationsEnabled",
++        l10nId: "polaris-utility-translations-enabled",
++        control: "moz-toggle",
++      },
++      {
++        id: "polarisUtilityTranslationsAutoPopup",
++        l10nId: "polaris-utility-translations-auto-popup",
++        control: "moz-toggle",
++      },
++      {
++        id: "polarisUtilityTranslationsManage",
++        l10nId: "polaris-utility-translations-manage",
++        control: "moz-box-button",
++      },
++      {
++        id: "polarisUtilityTabUnloadEnabled",
++        l10nId: "polaris-utility-tab-unload-enabled",
++        control: "moz-toggle",
++      },
++      {
++        id: "polarisUtilityTabUnloadDelay",
++        l10nId: "polaris-utility-tab-unload-delay",
++        control: "moz-select",
++        options: [
++          { value: "300000", l10nId: "polaris-utility-tab-unload-5m" },
++          { value: "600000", l10nId: "polaris-utility-tab-unload-10m" },
++          { value: "1800000", l10nId: "polaris-utility-tab-unload-30m" },
++          { value: "3600000", l10nId: "polaris-utility-tab-unload-60m" },
++        ],
++      },
++      {
++        id: "polarisUtilityTabUnloadStatus",
++        l10nId: "polaris-utility-tab-unload-status",
++        control: "moz-box-button",
++      },
++    ],
++  },
+   polarisContentProtection: {
+     l10nId: "polaris-content-protection-group",
+     headingLevel: 2,
+@@ -1719,6 +1927,11 @@ SettingGroupManager.registerGroups({
+         l10nId: "polaris-sidebar-astrolabe-enabled",
+         control: "moz-toggle",
+       },
++      {
++        id: "polarisSidebarMediaCardEnabled",
++        l10nId: "polaris-sidebar-media-card-enabled",
++        control: "moz-toggle",
++      },
+     ],
+   },
+ });
+diff --git a/browser/components/sidebar/polaris-bridge.css b/browser/components/sidebar/polaris-bridge.css
+index f3f6960..6097b54 100644
+--- a/browser/components/sidebar/polaris-bridge.css
++++ b/browser/components/sidebar/polaris-bridge.css
+@@ -8,6 +8,20 @@
+   display: none !important;
+ }
+ 
++/* Hide Mozilla-specific / policy-disabled items in Help menu & AppMenu Help subview */
++#feedbackPage,
++#appMenu_feedbackPage,
++#help_reportBrokenSite,
++#appMenu_help_reportBrokenSite,
++#menu_HelpPopup_reportPhishingtoolmenu,
++#appMenu_menu_HelpPopup_reportPhishingtoolmenu,
++#menu_HelpPopup_reportPhishingErrortoolmenu,
++#appMenu_menu_HelpPopup_reportPhishingErrortoolmenu,
++#helpSwitchDevice,
++#appMenu_helpSwitchDevice {
++  display: none !important;
++}
++
+ @media -moz-pref("polaris.bridge.zen_chrome.enabled") {
+   /* Framed viewport with subtle breathing room around the content area */
+   @media -moz-pref("sidebar.revamp") and -moz-pref("sidebar.revamp.round-content-area") {
+diff --git a/browser/components/sidebar/sidebar-customize.html b/browser/components/sidebar/sidebar-customize.html
+index 39bb750..b5d7c55 100644
+--- a/browser/components/sidebar/sidebar-customize.html
++++ b/browser/components/sidebar/sidebar-customize.html
+@@ -14,6 +14,7 @@
+     <title data-l10n-id="sidebar-customize-title"></title>
+     <link rel="localization" href="branding/brand.ftl" />
+     <link rel="localization" href="browser/sidebar.ftl" />
++    <link rel="localization" href="browser/polaris-sidebar.ftl" />
+     <link rel="localization" href="preview/genai.ftl" />
+     <link
+       rel="stylesheet"
+diff --git a/browser/components/sidebar/sidebar-customize.mjs b/browser/components/sidebar/sidebar-customize.mjs
+index 60c31f4..87ec4b0 100644
+--- a/browser/components/sidebar/sidebar-customize.mjs
++++ b/browser/components/sidebar/sidebar-customize.mjs
+@@ -22,6 +22,11 @@ const l10nMap = new Map([
+   ["viewBookmarksSidebar", "sidebar-menu-bookmarks-label"],
+   ["viewOpenTabsSidebar", "sidebar-menu-open-tabs-label"],
+   ["viewCPMSidebar", "sidebar-menu-contextual-password-manager-label"],
++  ["viewPolarisLighthouseSidebar", "sidebar-menu-polaris-lighthouse-label"],
++  ["viewPolarisLogbookSidebar", "sidebar-menu-polaris-logbook-label"],
++  ["viewPolarisCrewPassSidebar", "sidebar-menu-polaris-crewpass-label"],
++  ["viewPolarisCabinSidebar", "sidebar-menu-polaris-cabin-label"],
++  ["viewPolarisAstrolabeSidebar", "sidebar-menu-polaris-astrolabe-label"],
+ ]);
+ const VISIBILITY_SETTING_PREF = "sidebar.visibility";
+ const EXPAND_ON_HOVER_PREF = "sidebar.expandOnHover";
+@@ -109,7 +114,10 @@ export class SidebarCustomize extends SidebarPage {
+ 
+   get fluentStrings() {
+     if (!this._fluentStrings) {
+-      this._fluentStrings = new Localization(["browser/sidebar.ftl"], true);
++      this._fluentStrings = new Localization(
++        ["browser/sidebar.ftl", "browser/polaris-sidebar.ftl"],
++        true
++      );
+     }
+     return this._fluentStrings;
+   }
+diff --git a/browser/components/sidebar/sidebar-main.css b/browser/components/sidebar/sidebar-main.css
+index a8369dd..9ce295e 100644
+--- a/browser/components/sidebar/sidebar-main.css
++++ b/browser/components/sidebar/sidebar-main.css
+@@ -185,3 +185,130 @@
+ .bottom-actions {
+   align-self: end;
+ }
++
++/* Polaris Sidebar Media Playback Card */
++.polaris-media-mini {
++  position: relative;
++  display: flex;
++  justify-content: center;
++  padding-block: var(--space-xsmall);
++}
++
++.polaris-media-dot {
++  position: absolute;
++  bottom: 4px;
++  right: 8px;
++  width: 7px;
++  height: 7px;
++  border-radius: 50%;
++  background: var(--text-color-deemphasized, #94a3b8);
++  border: 1.5px solid var(--sidebar-background-color, Canvas);
++  pointer-events: none;
++}
++
++.polaris-media-dot.is-playing {
++  background: #10b981;
++  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
++}
++
++.polaris-media-card {
++  margin: 0 var(--space-small) var(--space-xsmall);
++  padding: 8px;
++  border-radius: 10px;
++  background: color-mix(in srgb, currentColor 6%, transparent);
++  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++}
++
++.polaris-media-main {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  min-width: 0;
++  cursor: pointer;
++  border-radius: 6px;
++  padding: 2px;
++}
++
++.polaris-media-main:hover {
++  background: color-mix(in srgb, currentColor 6%, transparent);
++}
++
++.polaris-media-thumb-wrap {
++  position: relative;
++  flex-shrink: 0;
++  width: 26px;
++  height: 26px;
++}
++
++.polaris-media-thumb {
++  width: 26px;
++  height: 26px;
++  border-radius: 6px;
++  object-fit: cover;
++  display: block;
++}
++
++.polaris-media-thumb-wrap .polaris-media-dot {
++  bottom: -2px;
++  right: -2px;
++}
++
++.polaris-media-meta {
++  flex: 1;
++  min-width: 0;
++  display: flex;
++  flex-direction: column;
++  gap: 1px;
++}
++
++.polaris-media-title {
++  font-size: 11.5px;
++  font-weight: 600;
++  line-height: 1.25;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.polaris-media-sub {
++  font-size: 10.5px;
++  opacity: 0.72;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.polaris-media-controls {
++  display: flex;
++  align-items: center;
++  gap: 4px;
++}
++
++.polaris-media-btn {
++  border: none;
++  background: color-mix(in srgb, currentColor 9%, transparent);
++  color: inherit;
++  border-radius: 6px;
++  height: 24px;
++  min-width: 26px;
++  padding: 0 6px;
++  font-size: 11px;
++  cursor: pointer;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  transition: background-color 120ms ease;
++}
++
++.polaris-media-btn:hover {
++  background: color-mix(in srgb, currentColor 16%, transparent);
++}
++
++.polaris-media-cycle {
++  margin-inline-start: auto;
++  font-size: 10.5px;
++  opacity: 0.85;
++}
+diff --git a/browser/components/sidebar/sidebar-main.mjs b/browser/components/sidebar/sidebar-main.mjs
+index 5596394..5da911d 100644
+--- a/browser/components/sidebar/sidebar-main.mjs
++++ b/browser/components/sidebar/sidebar-main.mjs
+@@ -35,6 +35,9 @@ export default class SidebarMain extends MozLitElement {
+     open: { type: Boolean },
+     shouldShowOverflowButton: { type: Boolean },
+     isOverflowMenuOpen: { type: Boolean },
++    mediaTabs: { type: Array },
++    activeMediaIndex: { type: Number },
++    mediaCardEnabled: { type: Boolean },
+   };
+ 
+   static queries = {
+@@ -76,6 +79,11 @@ export default class SidebarMain extends MozLitElement {
+     };
+     this.shouldShowOverflowButton = false;
+     this.overflowMenuOpen = false;
++    this.mediaTabs = [];
++    this.activeMediaIndex = 0;
++    this.mediaCardEnabled = true;
++    this._mediaControllers = new Map();
++    this._mediaRefreshTimer = null;
+   }
+ 
+   tooltips = {
+@@ -164,10 +172,12 @@ export default class SidebarMain extends MozLitElement {
+     this.setCustomize();
+     this.createSplitter();
+     this.createToolsObservers();
++    this._initMediaCard();
+   }
+ 
+   disconnectedCallback() {
+     super.disconnectedCallback();
++    this._cleanupMediaCard();
+     this._sidebarBox.removeEventListener("sidebar-show", this);
+     this._sidebarBox.removeEventListener("sidebar-hide", this);
+     this._sidebarContainer.removeEventListener("contextmenu", this);
+@@ -604,9 +614,533 @@ export default class SidebarMain extends MozLitElement {
+       case "SidebarItemRemoved":
+         this.requestUpdate();
+         break;
++      case "TabAttrModified": {
++        const changed = e.detail?.changed;
++        if (
++          Array.isArray(changed) &&
++          !changed.some(
++            attr =>
++              attr === "soundplaying" ||
++              attr === "muted" ||
++              attr === "label" ||
++              attr === "image"
++          )
++        ) {
++          break;
++        }
++        this._scheduleMediaRefresh();
++        break;
++      }
++      case "TabClose":
++      case "TabSelect":
++      case "TabOpen":
++        this._scheduleMediaRefresh();
++        break;
++    }
++  }
++
++  _attachMediaTabListeners() {
++    if (this._mediaTabListenersAttached) {
++      return;
++    }
++    const tc = window.gBrowser?.tabContainer;
++    if (tc) {
++      tc.addEventListener("TabAttrModified", this);
++      tc.addEventListener("TabClose", this);
++      tc.addEventListener("TabSelect", this);
++      tc.addEventListener("TabOpen", this);
++      this._mediaTabListenersAttached = true;
++    }
++  }
++
++  _detachMediaTabListeners() {
++    if (!this._mediaTabListenersAttached) {
++      return;
++    }
++    const tc = window.gBrowser?.tabContainer;
++    if (tc) {
++      tc.removeEventListener("TabAttrModified", this);
++      tc.removeEventListener("TabClose", this);
++      tc.removeEventListener("TabSelect", this);
++      tc.removeEventListener("TabOpen", this);
++    }
++    this._mediaTabListenersAttached = false;
++  }
++
++  _clearMediaControllers() {
++    for (const [mc, handler] of this._mediaControllers.entries()) {
++      try {
++        mc.removeEventListener("playbackstatechange", handler);
++        mc.removeEventListener("audiblechange", handler);
++        mc.removeEventListener("metadatachange", handler);
++        mc.removeEventListener("deactivated", handler);
++      } catch {}
++    }
++    this._mediaControllers.clear();
++  }
++
++  _initMediaCard() {
++    this.mediaCardEnabled = Services.prefs.getBoolPref(
++      "polaris.sidebar.media_card.enabled",
++      true
++    );
++    this._mediaPrefObserver = {
++      observe: () => {
++        this.mediaCardEnabled = Services.prefs.getBoolPref(
++          "polaris.sidebar.media_card.enabled",
++          true
++        );
++        if (this.mediaCardEnabled) {
++          this._attachMediaTabListeners();
++          this._refreshMediaTabs();
++        } else {
++          this._detachMediaTabListeners();
++          this._clearMediaControllers();
++          if (this.mediaTabs.length) {
++            this.mediaTabs = [];
++          }
++          const panel = document.getElementById("polaris-sidebar-media-panel");
++          if (panel?.state === "open") {
++            panel.hidePopup();
++          }
++        }
++      },
++    };
++    Services.prefs.addObserver(
++      "polaris.sidebar.media_card.enabled",
++      this._mediaPrefObserver
++    );
++    if (this.mediaCardEnabled) {
++      this._attachMediaTabListeners();
++      this._refreshMediaTabs();
++    }
++  }
++
++  _cleanupMediaCard() {
++    if (this._mediaRefreshTimer) {
++      window.clearTimeout(this._mediaRefreshTimer);
++      this._mediaRefreshTimer = null;
++    }
++    if (this._mediaPrefObserver) {
++      Services.prefs.removeObserver(
++        "polaris.sidebar.media_card.enabled",
++        this._mediaPrefObserver
++      );
++      this._mediaPrefObserver = null;
++    }
++    this._detachMediaTabListeners();
++    this._clearMediaControllers();
++    document.getElementById("polaris-sidebar-media-panel")?.remove();
++  }
++
++  _scheduleMediaRefresh() {
++    if (!this.mediaCardEnabled || this._mediaRefreshTimer) {
++      return;
++    }
++    this._mediaRefreshTimer = window.setTimeout(() => {
++      this._mediaRefreshTimer = null;
++      this._refreshMediaTabs();
++    }, 50);
++  }
++
++  _refreshMediaTabs() {
++    if (!this.mediaCardEnabled || !window.gBrowser?.tabs) {
++      this._clearMediaControllers();
++      if (this.mediaTabs.length) {
++        this.mediaTabs = [];
++      }
++      const panel = document.getElementById("polaris-sidebar-media-panel");
++      if (panel?.state === "open") {
++        panel.hidePopup();
++      }
++      return;
++    }
++    const activeControllers = new Set();
++    const items = [];
++    for (const tab of window.gBrowser.tabs) {
++      if (tab.closing) {
++        continue;
++      }
++      let mc = null;
++      try {
++        mc = tab.linkedBrowser?.browsingContext?.mediaController || null;
++      } catch {}
++      const mcActive = Boolean(mc?.isActive);
++      if (!tab.soundPlaying && !tab.muted && !mcActive) {
++        continue;
++      }
++      if (mc) {
++        activeControllers.add(mc);
++        if (!this._mediaControllers.has(mc)) {
++          const handler = () => this._scheduleMediaRefresh();
++          mc.addEventListener("playbackstatechange", handler);
++          mc.addEventListener("audiblechange", handler);
++          mc.addEventListener("metadatachange", handler);
++          mc.addEventListener("deactivated", handler);
++          this._mediaControllers.set(mc, handler);
++        }
++      }
++      let metaTitle = "";
++      let metaArtist = "";
++      if (mcActive) {
++        try {
++          const meta = mc.getMetadata();
++          metaTitle = meta?.title || "";
++          metaArtist = meta?.artist || "";
++        } catch {}
++      }
++      let host = "";
++      try {
++        host = tab.linkedBrowser?.currentURI?.host || "";
++      } catch {}
++      const isPlaying = mcActive ? Boolean(mc.isPlaying) : Boolean(tab.soundPlaying);
++      items.push({
++        tab,
++        mc,
++        mcActive,
++        isPlaying,
++        isMuted: Boolean(tab.muted),
++        isSelected: Boolean(tab.selected),
++        title: metaTitle || tab.label || host || "Media",
++        subtitle: metaArtist || host || "",
++        iconSrc: this.getImageUrl(
++          tab.image,
++          tab.linkedBrowser?.currentURI?.spec || ""
++        ),
++      });
++    }
++    for (const [mc, handler] of this._mediaControllers.entries()) {
++      if (!activeControllers.has(mc)) {
++        try {
++          mc.removeEventListener("playbackstatechange", handler);
++          mc.removeEventListener("audiblechange", handler);
++          mc.removeEventListener("metadatachange", handler);
++          mc.removeEventListener("deactivated", handler);
++        } catch {}
++        this._mediaControllers.delete(mc);
++      }
++    }
++    // Prefer background/playing tabs first so the user can control other tabs easily
++    items.sort((a, b) => {
++      if (a.isPlaying !== b.isPlaying) {
++        return a.isPlaying ? -1 : 1;
++      }
++      if (a.isSelected !== b.isSelected) {
++        return a.isSelected ? 1 : -1;
++      }
++      return 0;
++    });
++    const unchanged =
++      items.length === this.mediaTabs.length &&
++      items.every((it, idx) => {
++        const prev = this.mediaTabs[idx];
++        return (
++          prev &&
++          prev.tab === it.tab &&
++          prev.isPlaying === it.isPlaying &&
++          prev.isMuted === it.isMuted &&
++          prev.isSelected === it.isSelected &&
++          prev.title === it.title &&
++          prev.subtitle === it.subtitle &&
++          prev.iconSrc === it.iconSrc
++        );
++      });
++    if (unchanged) {
++      return;
++    }
++    this.mediaTabs = items;
++    if (this.activeMediaIndex >= items.length) {
++      this.activeMediaIndex = 0;
++    }
++    const panel = document.getElementById("polaris-sidebar-media-panel");
++    if (panel?.state === "open") {
++      this._populateMediaPanel(panel);
+     }
+   }
+ 
++  _getMediaLabels() {
++    if (!this._mediaLabels) {
++      const ids = [
++        "polaris-media-card-playing",
++        "polaris-media-card-paused",
++        "polaris-media-card-muted",
++        "polaris-media-card-play",
++        "polaris-media-card-pause",
++        "polaris-media-card-mute",
++        "polaris-media-card-unmute",
++        "polaris-media-card-jump",
++        "polaris-media-card-prev",
++        "polaris-media-card-next",
++      ];
++      const vals = this.fluentStrings.formatValuesSync(ids);
++      this._mediaLabels = {
++        playing: vals[0] || "Playing",
++        paused: vals[1] || "Paused",
++        muted: vals[2] || "Muted",
++        play: vals[3] || "Play",
++        pause: vals[4] || "Pause",
++        mute: vals[5] || "Mute",
++        unmute: vals[6] || "Unmute",
++        jump: vals[7] || "Go to tab",
++        prev: vals[8] || "Previous",
++        next: vals[9] || "Next",
++      };
++    }
++    return this._mediaLabels;
++  }
++
++  _toggleMediaPlayPause(item, e) {
++    e?.stopPropagation();
++    if (!item?.tab || item.tab.closing) {
++      return;
++    }
++    if (item.mc && item.mcActive) {
++      try {
++        if (item.isPlaying) {
++          item.mc.pause();
++        } else {
++          item.mc.play();
++        }
++      } catch {}
++    } else {
++      item.tab.toggleMuteAudio();
++    }
++    this._scheduleMediaRefresh();
++  }
++
++  _toggleMediaMute(item, e) {
++    e?.stopPropagation();
++    if (!item?.tab || item.tab.closing) {
++      return;
++    }
++    item.tab.toggleMuteAudio();
++    this._scheduleMediaRefresh();
++  }
++
++  _focusMediaTab(item, e) {
++    e?.stopPropagation();
++    if (!item?.tab || item.tab.closing) {
++      return;
++    }
++    window.gBrowser.selectedTab = item.tab;
++    window.gBrowser.selectedBrowser?.focus();
++    const panel = document.getElementById("polaris-sidebar-media-panel");
++    if (panel?.state === "open") {
++      panel.hidePopup();
++    }
++  }
++
++  _cycleMediaTab(delta, e) {
++    e?.stopPropagation();
++    const len = this.mediaTabs.length;
++    if (len <= 1) {
++      return;
++    }
++    this.activeMediaIndex = (this.activeMediaIndex + delta + len) % len;
++  }
++
++  _showMediaPanel(e) {
++    e?.stopPropagation();
++    if (!this.mediaTabs.length) {
++      return;
++    }
++    const popupSet = document.getElementById("mainPopupSet");
++    if (!popupSet) {
++      return;
++    }
++    let panel = document.getElementById("polaris-sidebar-media-panel");
++    if (!panel) {
++      panel = document.createXULElement("panel");
++      panel.id = "polaris-sidebar-media-panel";
++      panel.setAttribute("type", "arrow");
++      panel.setAttribute("noautofocus", "true");
++      panel.style.setProperty("--panel-padding", "10px");
++      popupSet.appendChild(panel);
++    }
++    this._populateMediaPanel(panel);
++    const miniBtn = this.shadowRoot?.querySelector(".polaris-media-mini-btn");
++    const anchor =
++      miniBtn?.shadowRoot?.querySelector(".button-background") || miniBtn || this;
++    panel.openPopup(
++      anchor,
++      window.SidebarController._positionStart
++        ? "end_before"
++        : "start_before",
++      0,
++      0,
++      false,
++      false
++    );
++  }
++
++  _populateMediaPanel(panel) {
++    const XHTML_NS = "http://www.w3.org/1999/xhtml";
++    const labels = this._getMediaLabels();
++    while (panel.firstChild) {
++      panel.firstChild.remove();
++    }
++    if (!this.mediaTabs.length) {
++      panel.hidePopup();
++      return;
++    }
++    const list = document.createElementNS(XHTML_NS, "div");
++    list.style.cssText =
++      "display:flex;flex-direction:column;gap:8px;min-width:250px;max-width:300px;";
++    for (const item of this.mediaTabs) {
++      const row = document.createElementNS(XHTML_NS, "div");
++      row.style.cssText =
++        "display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb, currentColor 6%, transparent);cursor:pointer;";
++      row.title = labels.jump;
++      row.addEventListener("click", ev => this._focusMediaTab(item, ev));
++
++      const icon = document.createElementNS(XHTML_NS, "img");
++      icon.src = item.iconSrc;
++      icon.addEventListener(
++        "error",
++        () => {
++          icon.src = "chrome://global/skin/icons/defaultFavicon.svg";
++        },
++        { once: true }
++      );
++      icon.style.cssText =
++        "width:24px;height:24px;border-radius:6px;object-fit:cover;flex-shrink:0;";
++      row.appendChild(icon);
++
++      const info = document.createElementNS(XHTML_NS, "div");
++      info.style.cssText = "flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;";
++      const titleEl = document.createElementNS(XHTML_NS, "div");
++      titleEl.textContent = item.title;
++      titleEl.style.cssText =
++        "font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
++      const subEl = document.createElementNS(XHTML_NS, "div");
++      const statusText = item.isMuted
++        ? labels.muted
++        : item.isPlaying
++          ? labels.playing
++          : labels.paused;
++      subEl.textContent = item.subtitle ? `${statusText} · ${item.subtitle}` : statusText;
++      subEl.style.cssText =
++        "font-size:11px;opacity:0.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
++      info.append(titleEl, subEl);
++      row.appendChild(info);
++
++      const actions = document.createElementNS(XHTML_NS, "div");
++      actions.style.cssText = "display:flex;align-items:center;gap:4px;flex-shrink:0;";
++
++      const playBtn = document.createElementNS(XHTML_NS, "button");
++      playBtn.type = "button";
++      playBtn.textContent = item.isPlaying ? "⏸" : "▶";
++      playBtn.title = item.isPlaying ? labels.pause : labels.play;
++      playBtn.style.cssText =
++        "border:none;background:color-mix(in srgb, currentColor 10%, transparent);color:inherit;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;";
++      playBtn.addEventListener("click", ev => this._toggleMediaPlayPause(item, ev));
++
++      const muteBtn = document.createElementNS(XHTML_NS, "button");
++      muteBtn.type = "button";
++      muteBtn.textContent = item.isMuted ? "🔇" : "🔊";
++      muteBtn.title = item.isMuted ? labels.unmute : labels.mute;
++      muteBtn.style.cssText =
++        "border:none;background:color-mix(in srgb, currentColor 10%, transparent);color:inherit;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;";
++      muteBtn.addEventListener("click", ev => this._toggleMediaMute(item, ev));
++
++      actions.append(playBtn, muteBtn);
++      row.appendChild(actions);
++      list.appendChild(row);
++    }
++    panel.appendChild(list);
++  }
++
++  mediaCardTemplate() {
++    if (!this.mediaCardEnabled || !this.mediaTabs.length) {
++      return nothing;
++    }
++    const labels = this._getMediaLabels();
++    const idx = Math.min(this.activeMediaIndex, this.mediaTabs.length - 1);
++    const item = this.mediaTabs[idx];
++    if (!item) {
++      return nothing;
++    }
++    if (!this.expanded) {
++      const statusText = item.isMuted
++        ? labels.muted
++        : item.isPlaying
++          ? labels.playing
++          : labels.paused;
++      return html`
++        <div class="polaris-media-mini">
++          <moz-button
++            class="polaris-media-mini-btn ${item.isPlaying && !item.isMuted ? "is-playing" : ""}"
++            type="icon ghost"
++            .iconSrc=${item.iconSrc}
++            title="${item.title} (${statusText})"
++            @click=${e => this._showMediaPanel(e)}
++          ></moz-button>
++          <span
++            class="polaris-media-dot ${item.isPlaying && !item.isMuted ? "is-playing" : ""}"
++          ></span>
++        </div>
++      `;
++    }
++    const statusText = item.isMuted
++      ? labels.muted
++      : item.isPlaying
++        ? labels.playing
++        : labels.paused;
++    return html`
++      <div class="polaris-media-card">
++        <div
++          class="polaris-media-main"
++          title=${labels.jump}
++          @click=${e => this._focusMediaTab(item, e)}
++        >
++          <div class="polaris-media-thumb-wrap">
++            <img class="polaris-media-thumb" src=${item.iconSrc} alt="" />
++            <span
++              class="polaris-media-dot ${item.isPlaying && !item.isMuted ? "is-playing" : ""}"
++            ></span>
++          </div>
++          <div class="polaris-media-meta">
++            <div class="polaris-media-title">${item.title}</div>
++            <div class="polaris-media-sub">
++              ${item.subtitle ? `${statusText} · ${item.subtitle}` : statusText}
++            </div>
++          </div>
++        </div>
++        <div class="polaris-media-controls">
++          <button
++            type="button"
++            class="polaris-media-btn"
++            title=${item.isPlaying ? labels.pause : labels.play}
++            @click=${e => this._toggleMediaPlayPause(item, e)}
++          >
++            ${item.isPlaying ? "⏸" : "▶"}
++          </button>
++          <button
++            type="button"
++            class="polaris-media-btn"
++            title=${item.isMuted ? labels.unmute : labels.mute}
++            @click=${e => this._toggleMediaMute(item, e)}
++          >
++            ${item.isMuted ? "🔇" : "🔊"}
++          </button>
++          ${when(
++            this.mediaTabs.length > 1,
++            () => html`
++              <button
++                type="button"
++                class="polaris-media-btn polaris-media-cycle"
++                title=${labels.next}
++                @click=${e => this._cycleMediaTab(1, e)}
++              >
++                ${idx + 1}/${this.mediaTabs.length} ›
++              </button>
++            `
++          )}
++        </div>
++      </div>
++    `;
++  }
++
+   handleOverflowKeypress = e => {
+     if (
+       (e.key == "ArrowDown" || e.key == "ArrowUp") &&
+@@ -851,6 +1385,10 @@ export default class SidebarMain extends MozLitElement {
+             window.SidebarController.sidebarVerticalTabsEnabled,
+           () => html`${this.toolsSplitter}`
+         )}
++        ${when(
++          window.SidebarController.sidebarVerticalTabsEnabled,
++          () => this.mediaCardTemplate()
++        )}
+         <div
+           class="buttons-wrapper"
+           ?overflowing=${this.shouldShowOverflowButton}
+@@ -886,6 +1424,7 @@ export default class SidebarMain extends MozLitElement {
+             !window.SidebarController.sidebarVerticalTabsEnabled,
+             () =>
+               html` <div class="bottom-actions actions-list">
++                ${this.mediaCardTemplate()}
+                 ${repeat(
+                   this.bottomActions,
+                   action => action.view,
+diff --git a/browser/locales/en-US/browser/polaris-sidebar.ftl b/browser/locales/en-US/browser/polaris-sidebar.ftl
+index 024ebdd..2df7628 100644
+--- a/browser/locales/en-US/browser/polaris-sidebar.ftl
++++ b/browser/locales/en-US/browser/polaris-sidebar.ftl
+@@ -98,6 +98,17 @@ polaris-crewpass-gen-badge = Gen { $gen } · { $genName }
+ polaris-crewpass-sub-badge = { $months } mo
+ polaris-crewpass-follow-summary = Followed { $date } · Day { $days }
+ polaris-crewpass-no-members = No matching StelLive members.
++
++polaris-media-card-playing = Playing
++polaris-media-card-paused = Paused
++polaris-media-card-muted = Muted
++polaris-media-card-play = Play
++polaris-media-card-pause = Pause
++polaris-media-card-mute = Mute tab
++polaris-media-card-unmute = Unmute tab
++polaris-media-card-jump = Go to tab
++polaris-media-card-prev = Previous media tab
++polaris-media-card-next = Next media tab
+ polaris-crewpass-back = Back
+ polaris-crewpass-lookup-subtitle = { $user }'s follow & subscription status for { $member }
+ polaris-crewpass-detail-follow-section = Follow & Subscription
+@@ -128,7 +139,9 @@ polaris-cabin-title = Cabin
+ polaris-cabin-header = Cabin
+ polaris-cabin-intro = Isolate logins and cookies across CHZZK, YouTube, X alt accounts, or workspaces using container tabs.
+ 
+-polaris-sidebar-menu-astrolabe = Astrolabe Multiview
+-sidebar-menu-polaris-astrolabe-label = Astrolabe
++polaris-sidebar-menu-astrolabe =
++    .label = Astrolabe Multiview
++sidebar-menu-polaris-astrolabe-label =
++    .label = Astrolabe
+ sidebar-menu-open-polaris-astrolabe-tooltip = Open Astrolabe Multiview
+ sidebar-menu-close-polaris-astrolabe-tooltip = Open Astrolabe Multiview
+diff --git a/browser/locales/en-US/browser/preferences/polaris-bridge.ftl b/browser/locales/en-US/browser/preferences/polaris-bridge.ftl
+index 357eb77..a6b163b 100644
+--- a/browser/locales/en-US/browser/preferences/polaris-bridge.ftl
++++ b/browser/locales/en-US/browser/preferences/polaris-bridge.ftl
+@@ -70,7 +70,8 @@ polaris-bridge-sidebar-open =
+     .label = Manage sidebar features
+     .description = Choose which Polaris panels (Lighthouse, Logbook, CrewPass, Cabin, Astrolabe) appear in the sidebar.
+ 
+-polaris-sidebar-subpage-header = Manage Sidebar Features
++polaris-sidebar-subpage-header =
++    .heading = Manage Sidebar Features
+ 
+ polaris-sidebar-group =
+     .label = Sidebar panel visibility
+@@ -95,3 +96,56 @@ polaris-sidebar-cabin-enabled =
+ polaris-sidebar-astrolabe-enabled =
+     .label = Astrolabe
+     .description = Shows the 15-stream multiview and split-view launcher tool.
++
++polaris-sidebar-media-card-enabled =
++    .label = Media Playback Card
++    .description = Shows a compact media control card in the sidebar to pause, mute, or jump to tabs playing audio or video.
++
++polaris-bridge-onboarding-open =
++    .label = Re-open Setup Wizard
++    .description = Launch the Polaris first-run wizard to configure layout, theme, Discord RPC, and privacy defaults.
++
++polaris-utilities-group =
++    .label = Built-in Convenience Tools
++    .description = Quick access to native area screenshots, offline translations, and automatic inactive tab unloading.
++
++polaris-utility-screenshot-enabled =
++    .label = Native Area Screenshot (Ctrl+Shift+S)
++    .description = Captures visible regions, full pages, or specific elements locally without extra extensions.
++
++polaris-utility-screenshot-toolbar =
++    .label = Pin Screenshot button to toolbar
++    .description = Adds the native Screenshot icon directly to the main navigation toolbar.
++
++polaris-utility-translations-enabled =
++    .label = Local Offline Translations
++    .description = Translates web pages completely offline on your device using Firefox Translations.
++
++polaris-utility-translations-auto-popup =
++    .label = Offer automatic translation popup
++    .description = Automatically offers to translate pages written in foreign languages.
++
++polaris-utility-translations-manage =
++    .label = Manage Offline Language Packs
++    .description = Download or remove local translation models for Korean, Japanese, English, and more.
++
++polaris-utility-tab-unload-enabled =
++    .label = Automatic Inactive Tab Unloading
++    .description = Frees RAM automatically by unloading long-inactive tabs while keeping them in the tab strip.
++
++polaris-utility-tab-unload-delay =
++    .label = Inactivity threshold before unloading
++    .description = Minimum idle time before a background tab becomes eligible for memory unloading.
++
++polaris-utility-tab-unload-5m =
++    .label = 5 minutes
++polaris-utility-tab-unload-10m =
++    .label = 10 minutes (Default)
++polaris-utility-tab-unload-30m =
++    .label = 30 minutes
++polaris-utility-tab-unload-60m =
++    .label = 1 hour
++
++polaris-utility-tab-unload-status =
++    .label = Inspect Tab Unloader Status (about:unloads)
++    .description = View memory usage and unload priority for all currently open tabs.
+diff --git a/browser/locales/ko/browser/polaris-sidebar.ftl b/browser/locales/ko/browser/polaris-sidebar.ftl
+index 4b91f2f..8cc59cb 100644
+--- a/browser/locales/ko/browser/polaris-sidebar.ftl
++++ b/browser/locales/ko/browser/polaris-sidebar.ftl
+@@ -112,8 +112,10 @@ polaris-crewpass-close-detail = 닫기
+ polaris-lighthouse-open-astrolabe = 멀티뷰로 열기
+ polaris-lighthouse-open-splitview = 2인 스플릿 뷰
+ 
+-polaris-sidebar-menu-astrolabe = 아스트롤라베 멀티뷰
+-sidebar-menu-polaris-astrolabe-label = 아스트롤라베
++polaris-sidebar-menu-astrolabe =
++    .label = 아스트롤라베 멀티뷰
++sidebar-menu-polaris-astrolabe-label =
++    .label = 아스트롤라베
+ sidebar-menu-open-polaris-astrolabe-tooltip = 아스트롤라베 멀티뷰 열기
+ sidebar-menu-close-polaris-astrolabe-tooltip = 아스트롤라베 멀티뷰 열기
+ 
+@@ -126,3 +128,14 @@ sidebar-menu-close-polaris-cabin-tooltip = 선실 닫기
+ polaris-cabin-title = 선실
+ polaris-cabin-header = 선실 (Cabin)
+ polaris-cabin-intro = 치지직·유튜브·X 부계정이나 작업 공간을 컨테이너 탭으로 완전히 분리해 로그인과 쿠키를 독립 유지합니다.
++
++polaris-media-card-playing = 재생 중
++polaris-media-card-paused = 일시정지됨
++polaris-media-card-muted = 음소거됨
++polaris-media-card-play = 재생
++polaris-media-card-pause = 일시정지
++polaris-media-card-mute = 탭 음소거
++polaris-media-card-unmute = 탭 음소거 해제
++polaris-media-card-jump = 해당 탭으로 이동
++polaris-media-card-prev = 이전 미디어 탭
++polaris-media-card-next = 다음 미디어 탭
+diff --git a/browser/locales/ko/browser/preferences/polaris-bridge.ftl b/browser/locales/ko/browser/preferences/polaris-bridge.ftl
+index 1b2b53f..e34d31d 100644
+--- a/browser/locales/ko/browser/preferences/polaris-bridge.ftl
++++ b/browser/locales/ko/browser/preferences/polaris-bridge.ftl
+@@ -70,7 +70,8 @@ polaris-bridge-sidebar-open =
+     .label = 사이드바 기능 관리
+     .description = 사이드바에 표시할 Polaris 전용 패널(등대, 항해 일지, 선원수첩, 선실, 아스트롤라베)을 선택합니다.
+ 
+-polaris-sidebar-subpage-header = 사이드바 기능 관리
++polaris-sidebar-subpage-header =
++    .heading = 사이드바 기능 관리
+ 
+ polaris-sidebar-group =
+     .label = 사이드바 패널 표시 설정
+@@ -95,3 +96,56 @@ polaris-sidebar-cabin-enabled =
+ polaris-sidebar-astrolabe-enabled =
+     .label = 아스트롤라베 (Astrolabe)
+     .description = 최대 15인 동시 시청 멀티뷰 및 스플릿 뷰 바로가기 도구를 표시합니다.
++
++polaris-sidebar-media-card-enabled =
++    .label = 사이드바 미디어 재생 카드
++    .description = 다른 탭에서 재생 중인 방송·영상을 사이드바에서 바로 일시정지, 음소거 또는 탭 이동할 수 있는 미니 카드를 표시합니다.
++
++polaris-bridge-onboarding-open =
++    .label = 초기 설정 마법사 다시 열기
++    .description = 데이터 가져오기, 레이아웃, 테마, Discord RPC, 프라이버시 초기 설정 마법사를 다시 실행합니다.
++
++polaris-utilities-group =
++    .label = 내장 편의 기능
++    .description = 네이티브 구역 캡처, 로컬 오프라인 번역, 비활성 탭 자동 언로드 기능을 바로 켜고 관리합니다.
++
++polaris-utility-screenshot-enabled =
++    .label = 네이티브 구역 캡처 (Ctrl+Shift+S)
++    .description = 별도 확장 프로그램 없이 웹 페이지 영역·전체 화면·특정 요소를 즉시 캡처합니다.
++
++polaris-utility-screenshot-toolbar =
++    .label = 툴바에 캡처 버튼 고정
++    .description = 상단 툴바에 스크린샷 버튼을 고정해 마우스 클릭 한 번으로 구역 캡처를 실행합니다.
++
++polaris-utility-translations-enabled =
++    .label = 로컬 오프라인 번역 (Firefox Translations)
++    .description = 외부 서버 전송 없이 내 PC에서 웹 페이지를 오프라인으로 번역합니다.
++
++polaris-utility-translations-auto-popup =
++    .label = 외국어 페이지 자동 번역 제안
++    .description = 외국어 페이지 방문 시 주소창에서 번역 팝업을 자동으로 제안합니다.
++
++polaris-utility-translations-manage =
++    .label = 오프라인 언어팩 다운로드 · 관리
++    .description = 한국어·일본어·영어 등 오프라인 번역 모델을 미리 내려받거나 관리합니다.
++
++polaris-utility-tab-unload-enabled =
++    .label = 비활성 탭 자동 언로드
++    .description = 오래 보지 않는 백그라운드 탭의 메모리를 자동으로 해제해 쾌적한 방송 시청을 유지합니다.
++
++polaris-utility-tab-unload-delay =
++    .label = 비활성 탭 언로드 대기 시간
++    .description = 마지막으로 확인한 뒤 언로드 대상이 되기까지의 최소 대기 시간입니다.
++
++polaris-utility-tab-unload-5m =
++    .label = 5분
++polaris-utility-tab-unload-10m =
++    .label = 10분 (기본값)
++polaris-utility-tab-unload-30m =
++    .label = 30분
++polaris-utility-tab-unload-60m =
++    .label = 1시간
++
++polaris-utility-tab-unload-status =
++    .label = 탭 언로드 상태 보기 (about:unloads)
++    .description = 현재 열려 있는 탭별 메모리 사용량과 언로드 우선순위를 확인합니다.

@@ -85,5 +85,9 @@ polaris-starmap-toggle-topsites = 자주 방문한 사이트 표시
 polaris-starmap-toggle-sonar = 소나 뱅온 · 일정 표시
 polaris-starmap-toggle-feeds = 유튜브 · X 피드 표시
 polaris-starmap-toggle-community = 카페 공지 · 치지직 다시보기 표시
+polaris-starmap-toggle-chrome-theme = 브라우저 툴바에도 멤버 컬러 적용
 polaris-starmap-toggle-activity = 최근 뱅온 · 공식 채널 표시
 polaris-starmap-switch-default-home = 기본 홈 화면으로 전환
+
+polaris-starmap-open-astrolabe = 아스트롤라베
+polaris-starmap-open-splitview = 2인 스플릿 뷰

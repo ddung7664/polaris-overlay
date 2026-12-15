@@ -1,0 +1,8 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+  <rect x="2" y="2" width="5" height="5" rx="1.25" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.4"/>
+  <rect x="9" y="2" width="5" height="5" rx="1.25" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.4"/>
+  <rect x="2" y="9" width="5" height="5" rx="1.25" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.4"/>
+  <rect x="9" y="9" width="5" height="5" rx="1.25" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.4" fill="context-fill" fill-opacity="0.2"/>
+</svg>

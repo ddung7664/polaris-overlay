@@ -5,7 +5,7 @@
 // Polaris branding-specific default preferences (de-Mozilla)
 
 // Polaris browser version (displayed in About Polaris & Settings while keeping Gecko 153.x compatibility)
-pref("polaris.version", "0.1.0-pre.3");
+pref("polaris.version", "0.2.0");
 
 pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");
@@ -25,7 +25,7 @@ pref("app.update.badgeWaitTime", 0);
 pref("datareporting.policy.firstRunURL", "");
 pref("datareporting.policy.dataSubmissionEnabled", false);
 pref("datareporting.healthreport.uploadEnabled", false);
-pref("app.support.baseURL", "https://github.com/ddung7664/polaris-overlay/issues#");
+pref("app.support.baseURL", "https://polaris.arenstudio.net/help#");
 pref("app.feedback.baseURL", "https://github.com/ddung7664/polaris-overlay/issues");
 
 // Disable Mozilla Sync / Firefox Accounts / Firefox View

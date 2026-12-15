@@ -17,6 +17,11 @@ dist/
 *.installer.exe
 *.zip
 SHA256SUMS
+server/**/bin/
+server/**/obj/
+
+# Official website (keep out of public browser overlay repo)
+server/PolarisWeb/
 
 # Local environment overrides & secrets
 *.local.ps1

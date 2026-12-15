@@ -8,6 +8,7 @@ import "chrome://browser/content/sidebar/sidebar-panel-header.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  PolarisAstrolabe: "resource:///modules/PolarisAstrolabe.sys.mjs",
   PolarisSonar: "resource:///modules/PolarisSonar.sys.mjs",
 });
 
@@ -265,6 +266,30 @@ export class SidebarLighthouse extends MozLitElement {
     this._saveBookmarks(this.bookmarks.filter(b => b.id !== id));
   }
 
+  #openAstrolabe(liveChannels) {
+    const win = window.browsingContext?.topChromeWindow || window.top;
+    const entries = liveChannels.map(ch => ({
+      url: ch.live?.liveUrl || `https://chzzk.naver.com/live/${ch.channelId}`,
+      channelKey: ch.key,
+      channelName: ch.name,
+      title: ch.live?.liveTitle || ch.name,
+      color: getMemberColor(ch),
+    }));
+    lazy.PolarisAstrolabe.openMultiview(win, entries);
+  }
+
+  #openSplitView(liveChannels) {
+    const win = window.browsingContext?.topChromeWindow || window.top;
+    const entries = liveChannels.slice(0, 2).map(ch => ({
+      url: ch.live?.liveUrl || `https://chzzk.naver.com/live/${ch.channelId}`,
+      channelKey: ch.key,
+      channelName: ch.name,
+      title: ch.live?.liveTitle || ch.name,
+      color: getMemberColor(ch),
+    }));
+    lazy.PolarisAstrolabe.openSplitView(win, entries);
+  }
+
   renderLiveSection(liveChannels) {
     return html`
       <section class="polaris-section">
@@ -287,6 +312,28 @@ export class SidebarLighthouse extends MozLitElement {
                 data-l10n-args=${JSON.stringify({ count: liveChannels.length })}
               ></span>
             </span>
+            ${liveChannels.length >= 2
+              ? html`
+                  <moz-button
+                    iconsrc="chrome://browser/content/sidebar/polaris-astrolabe.svg"
+                    data-l10n-id="polaris-lighthouse-open-astrolabe"
+                    size="small"
+                    type="icon ghost"
+                    @click=${() => this.#openAstrolabe(liveChannels)}
+                  ></moz-button>
+                `
+              : nothing}
+            ${liveChannels.length === 2
+              ? html`
+                  <moz-button
+                    iconsrc="chrome://browser/skin/sidebars.svg"
+                    data-l10n-id="polaris-lighthouse-open-splitview"
+                    size="small"
+                    type="icon ghost"
+                    @click=${() => this.#openSplitView(liveChannels)}
+                  ></moz-button>
+                `
+              : nothing}
             <moz-button
               iconsrc="chrome://global/skin/icons/reload.svg"
               data-l10n-id="polaris-lighthouse-refresh"

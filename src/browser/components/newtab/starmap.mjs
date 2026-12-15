@@ -7,6 +7,7 @@ import { html, nothing } from "chrome://global/content/vendor/lit.all.mjs";
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
+  PolarisAstrolabe: "resource:///modules/PolarisAstrolabe.sys.mjs",
   PolarisSonar: "resource:///modules/PolarisSonar.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
 });
@@ -18,6 +19,7 @@ const PREF_BG_CUSTOM_URL = "polaris.starmap.bg_custom_url";
 const PREF_BG_DIM = "polaris.starmap.bg_dim";
 const PREF_BG_BLUR = "polaris.starmap.bg_blur";
 const PREF_MEMBER_THEME = "polaris.starmap.member_theme";
+const PREF_CHROME_THEME = "polaris.starmap.chrome_theme";
 const PREF_SHOW_CLOCK = "polaris.starmap.show_clock";
 const PREF_CLOCK_24H = "polaris.starmap.clock_24h";
 const PREF_SHOW_SEARCH = "polaris.starmap.show_search";
@@ -645,6 +647,7 @@ export class PolarisStarMap extends MozLitElement {
     );
     const prevTheme = this.memberTheme;
     this.memberTheme = Services.prefs.getStringPref(PREF_MEMBER_THEME, "");
+    this.chromeTheme = Services.prefs.getBoolPref(PREF_CHROME_THEME, true);
     if (this.memberTheme !== prevTheme && this.showFeeds) {
       this.#fetchXPosts();
     }
@@ -1727,13 +1730,61 @@ export class PolarisStarMap extends MozLitElement {
                   `
                 : nothing}
             </div>
-            <button
-              type="button"
-              class="starmap-icon-btn"
-              ?disabled=${this.refreshing}
-              data-l10n-id="polaris-starmap-sonar-refresh"
-              @click=${() => this.#refreshSonar()}
-            ></button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${liveChannels.length === 2
+                ? html`
+                    <button
+                      type="button"
+                      class="starmap-icon-btn"
+                      data-l10n-id="polaris-starmap-open-splitview"
+                      @click=${() => {
+                        const win =
+                          window.browsingContext?.topChromeWindow || window.top;
+                        lazy.PolarisAstrolabe.openSplitView(
+                          win,
+                          liveChannels.slice(0, 2).map(ch => ({
+                            url:
+                              ch.live?.liveUrl ||
+                              `https://chzzk.naver.com/live/${ch.channelId}`,
+                            channelKey: ch.key,
+                            channelName: ch.name,
+                            title: ch.live?.liveTitle || ch.name,
+                            color: getMemberColor(ch),
+                          }))
+                        );
+                      }}
+                    ></button>
+                  `
+                : nothing}
+              <button
+                type="button"
+                class="starmap-icon-btn"
+                data-l10n-id="polaris-starmap-open-astrolabe"
+                @click=${() => {
+                  const win =
+                    window.browsingContext?.topChromeWindow || window.top;
+                  const entries = liveChannels.length
+                    ? liveChannels.map(ch => ({
+                        url:
+                          ch.live?.liveUrl ||
+                          `https://chzzk.naver.com/live/${ch.channelId}`,
+                        channelKey: ch.key,
+                        channelName: ch.name,
+                        title: ch.live?.liveTitle || ch.name,
+                        color: getMemberColor(ch),
+                      }))
+                    : null;
+                  lazy.PolarisAstrolabe.openMultiview(win, entries);
+                }}
+              ></button>
+              <button
+                type="button"
+                class="starmap-icon-btn"
+                ?disabled=${this.refreshing}
+                data-l10n-id="polaris-starmap-sonar-refresh"
+                @click=${() => this.#refreshSonar()}
+              ></button>
+            </div>
           </div>
 
           ${liveChannels.length
@@ -2071,6 +2122,19 @@ export class PolarisStarMap extends MozLitElement {
               `;
             })}
           </div>
+          <label class="starmap-toggle-row" style="margin-top: 8px;">
+            <span data-l10n-id="polaris-starmap-toggle-chrome-theme"></span>
+            <input
+              type="checkbox"
+              .checked=${this.chromeTheme}
+              @change=${e => {
+                Services.prefs.setBoolPref(
+                  PREF_CHROME_THEME,
+                  e.target.checked
+                );
+              }}
+            />
+          </label>
         </div>
 
         <div class="starmap-drawer-section">

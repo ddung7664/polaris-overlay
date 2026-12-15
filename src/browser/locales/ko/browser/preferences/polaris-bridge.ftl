@@ -63,5 +63,35 @@ polaris-privacy-fpp =
     .description = 화면 해상도·캔버스·글꼴·하드웨어 지문 수집 시도를 네이티브 엔진 수준에서 완화합니다.
 
 polaris-privacy-quad9-doh =
-    .label = 스위스 무로그 Quad9 DNS-over-HTTPS (DoH)
+    .label = Quad9 DNS-over-HTTPS (DoH)
     .description = DNS 조회를 암호화된 Quad9 서버(dns.quad9.net)로 전송해 ISP 감청과 피싱 도메인을 차단합니다.
+
+polaris-bridge-sidebar-open =
+    .label = 사이드바 기능 관리
+    .description = 사이드바에 표시할 Polaris 전용 패널(등대, 항해 일지, 선원수첩, 선실, 아스트롤라베)을 선택합니다.
+
+polaris-sidebar-subpage-header = 사이드바 기능 관리
+
+polaris-sidebar-group =
+    .label = 사이드바 패널 표시 설정
+    .description = 사이드바 런처와 보기 메뉴에서 각 Polaris 기능을 켜거나 끌 수 있습니다.
+
+polaris-sidebar-lighthouse-enabled =
+    .label = 등대 (Lighthouse)
+    .description = 스텔라이브 실시간 방송 · 오늘의 일정 · 공식 링크 및 클립 북마크 패널을 표시합니다.
+
+polaris-sidebar-logbook-enabled =
+    .label = 항해 일지 (Logbook)
+    .description = 뱅온 알림 이력과 최근 치지직 · 유튜브 시청 기록 패널을 표시합니다.
+
+polaris-sidebar-crewpass-enabled =
+    .label = 선원수첩 (CrewPass)
+    .description = 치지직 계정 연동 팔로우 일수 · 구독 개월 수 · 최근 활동 패널을 표시합니다.
+
+polaris-sidebar-cabin-enabled =
+    .label = 선실 (Cabin)
+    .description = 컨테이너 탭 기반 멀티 계정 · 작업 공간 분리 패널을 표시합니다.
+
+polaris-sidebar-astrolabe-enabled =
+    .label = 아스트롤라베 (Astrolabe)
+    .description = 최대 15인 동시 시청 멀티뷰 및 스플릿 뷰 바로가기 도구를 표시합니다.

@@ -45,11 +45,7 @@ polaris-overlay/
 │   └── policies.json          # 엔터프라이즈 정책 (Telemetry/AI/Pocket 비활성화, uBlock Origin 필터 등)
 ├── scripts/
 │   ├── generate-mar-keys.ps1  # MAR 서명용 RSA-4096 키페어 생성 스크립트
-│   ├── prepare.sh             # 브랜딩·src·mozconfig·정책·패치를 ESR 소스에 적용
-│   ├── publish.ps1            # 인스톨러 아카이브 및 해시 생성 스크립트
-│   ├── publish-update.ps1     # MAR 패키징·서명 및 업데이트 채널 배포 스크립트
-│   ├── release-public.sh      # 공개 릴리스 아카이브/소스 정리 스크립트
-│   └── setup-env.ps1          # Windows 빌드 환경 설정 보조 스크립트
+│   └── prepare.sh             # 브랜딩·src·mozconfig·정책·패치를 ESR 소스에 적용
 ├── server/PolarisUpdateServer/# 경량 ASP.NET Core 업데이트 메타데이터 및 MAR 서빙 서버
 ├── src/                       # Polaris 자체 브라우저 모듈, UI, FTL 번역 및 내장 확장
 ├── LICENSE                    # GNU General Public License v3.0 or later (GPL-3.0-or-later)

@@ -876,6 +876,16 @@ Preferences.addAll([
   { id: "polaris.tender.custom_path", type: "string" },
   { id: "polaris.tender.close_tab_on_handoff", type: "bool" },
   { id: "polaris.tender.custom_hosts", type: "string" },
+  { id: "polaris.beacon.enabled", type: "bool" },
+  { id: "polaris.beacon.show_chzzk", type: "bool" },
+  { id: "polaris.beacon.show_youtube", type: "bool" },
+  { id: "polaris.beacon.show_astrolabe", type: "bool" },
+  { id: "polaris.beacon.privacy_mode", type: "bool" },
+  { id: "polaris.sidebar.lighthouse.enabled", type: "bool" },
+  { id: "polaris.sidebar.logbook.enabled", type: "bool" },
+  { id: "polaris.sidebar.crewpass.enabled", type: "bool" },
+  { id: "polaris.sidebar.cabin.enabled", type: "bool" },
+  { id: "polaris.sidebar.astrolabe.enabled", type: "bool" },
 ]);
 
 Preferences.addSetting(
@@ -971,6 +981,78 @@ Preferences.addSetting({
   onUserClick: () => {
     window.gotoPref("polarisMediaRules");
   },
+});
+
+Preferences.addSetting({
+  id: "polarisBridgeSidebarOpen",
+  onUserClick: () => {
+    window.gotoPref("polarisSidebar");
+  },
+});
+
+function registerSidebarToolSetting({ id, pref, toolId }) {
+  Preferences.addSetting(
+    class extends Preferences.AsyncSetting {
+      static id = id;
+
+      setup() {
+        const observer = { observe: () => this.emitChange() };
+        Services.prefs.addObserver(pref, observer);
+        return () => Services.prefs.removeObserver(pref, observer);
+      }
+
+      async get() {
+        return Services.prefs.getBoolPref(pref, true);
+      }
+
+      async set(value) {
+        const enabled = !!value;
+        Services.prefs.setBoolPref(pref, enabled);
+        if (enabled && toolId) {
+          const raw = Services.prefs.getStringPref("sidebar.main.tools", "");
+          const tools = raw
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (tools.length && !tools.includes(toolId)) {
+            tools.push(toolId);
+            Services.prefs.setStringPref("sidebar.main.tools", tools.join(","));
+          }
+        }
+        this.emitChange();
+      }
+    }
+  );
+}
+
+registerSidebarToolSetting({
+  id: "polarisSidebarLighthouseEnabled",
+  pref: "polaris.sidebar.lighthouse.enabled",
+  toolId: "lighthouse",
+});
+
+registerSidebarToolSetting({
+  id: "polarisSidebarLogbookEnabled",
+  pref: "polaris.sidebar.logbook.enabled",
+  toolId: "logbook",
+});
+
+registerSidebarToolSetting({
+  id: "polarisSidebarCrewPassEnabled",
+  pref: "polaris.sidebar.crewpass.enabled",
+  toolId: "crewpass",
+});
+
+registerSidebarToolSetting({
+  id: "polarisSidebarCabinEnabled",
+  pref: "polaris.sidebar.cabin.enabled",
+  toolId: "cabin",
+});
+
+registerSidebarToolSetting({
+  id: "polarisSidebarAstrolabeEnabled",
+  pref: "polaris.sidebar.astrolabe.enabled",
+  toolId: "astrolabe",
 });
 
 Preferences.addSetting({
@@ -1082,6 +1164,39 @@ Preferences.addSetting({
     const parsed = parseInt(inputVal, 10);
     return Number.isFinite(parsed) && parsed >= 30 ? parsed : 60;
   },
+});
+
+Preferences.addSetting({
+  id: "polarisBeaconEnabled",
+  pref: "polaris.beacon.enabled",
+});
+
+Preferences.addSetting({
+  id: "polarisBeaconShowChzzk",
+  pref: "polaris.beacon.show_chzzk",
+  deps: ["polarisBeaconEnabled"],
+  disabled: ({ polarisBeaconEnabled }) => !polarisBeaconEnabled.value,
+});
+
+Preferences.addSetting({
+  id: "polarisBeaconShowYouTube",
+  pref: "polaris.beacon.show_youtube",
+  deps: ["polarisBeaconEnabled"],
+  disabled: ({ polarisBeaconEnabled }) => !polarisBeaconEnabled.value,
+});
+
+Preferences.addSetting({
+  id: "polarisBeaconShowAstrolabe",
+  pref: "polaris.beacon.show_astrolabe",
+  deps: ["polarisBeaconEnabled"],
+  disabled: ({ polarisBeaconEnabled }) => !polarisBeaconEnabled.value,
+});
+
+Preferences.addSetting({
+  id: "polarisBeaconPrivacyMode",
+  pref: "polaris.beacon.privacy_mode",
+  deps: ["polarisBeaconEnabled"],
+  disabled: ({ polarisBeaconEnabled }) => !polarisBeaconEnabled.value,
 });
 
 Preferences.addSetting(
@@ -1379,6 +1494,11 @@ SettingGroupManager.registerGroups({
         l10nId: "polaris-bridge-import-data",
         control: "moz-box-button",
       },
+      {
+        id: "polarisBridgeSidebarOpen",
+        l10nId: "polaris-bridge-sidebar-open",
+        control: "moz-box-button",
+      },
     ],
   },
   polarisContentProtection: {
@@ -1497,6 +1617,33 @@ SettingGroupManager.registerGroups({
       },
     ],
   },
+  polarisBeacon: {
+    l10nId: "polaris-beacon-group",
+    headingLevel: 2,
+    items: [
+      {
+        id: "polarisBeaconEnabled",
+        l10nId: "polaris-beacon-enabled",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisBeaconShowChzzk",
+        l10nId: "polaris-beacon-show-chzzk",
+      },
+      {
+        id: "polarisBeaconShowYouTube",
+        l10nId: "polaris-beacon-show-youtube",
+      },
+      {
+        id: "polarisBeaconShowAstrolabe",
+        l10nId: "polaris-beacon-show-astrolabe",
+      },
+      {
+        id: "polarisBeaconPrivacyMode",
+        l10nId: "polaris-beacon-privacy-mode",
+      },
+    ],
+  },
   polarisCompat: {
     l10nId: "polaris-compat-group",
     headingLevel: 2,
@@ -1540,6 +1687,37 @@ SettingGroupManager.registerGroups({
         id: "polarisMediaRulesEditor",
         l10nId: "polaris-media-rules-editor",
         control: "polaris-media-rules-editor",
+      },
+    ],
+  },
+  polarisSidebar: {
+    l10nId: "polaris-sidebar-group",
+    headingLevel: 2,
+    items: [
+      {
+        id: "polarisSidebarLighthouseEnabled",
+        l10nId: "polaris-sidebar-lighthouse-enabled",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisSidebarLogbookEnabled",
+        l10nId: "polaris-sidebar-logbook-enabled",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisSidebarCrewPassEnabled",
+        l10nId: "polaris-sidebar-crewpass-enabled",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisSidebarCabinEnabled",
+        l10nId: "polaris-sidebar-cabin-enabled",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisSidebarAstrolabeEnabled",
+        l10nId: "polaris-sidebar-astrolabe-enabled",
+        control: "moz-toggle",
       },
     ],
   },

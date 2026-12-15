@@ -1,0 +1,795 @@
+/* Copyright (C) 2026 ArenStudio (Project Polaris)
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+:root {
+  --astro-bg: #0e0f12;
+  --astro-surface: #16171c;
+  --astro-control: #22242c;
+  --astro-control-hover: #2c2f3a;
+  --astro-border: #262830;
+  --astro-border-strong: #363945;
+  --astro-text: #eceef2;
+  --astro-muted: #9398a6;
+  --astro-primary-bg: #eceef2;
+  --astro-primary-fg: #111216;
+  --astro-active-bg: #3b4252;
+  --astro-active-border: #6b7280;
+  --astro-solo: #e5e7eb;
+  --astro-danger: #ef5350;
+  --astro-live: #f43f5e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--astro-bg);
+  color: var(--astro-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+#astrolabe-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* Toolbar */
+#astrolabe-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--astro-surface);
+  border-bottom: 1px solid var(--astro-border);
+  flex-shrink: 0;
+  height: 44px;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--astro-text);
+}
+
+.slot-counter {
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--astro-muted);
+  background: var(--astro-control);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  max-width: 520px;
+  min-width: 200px;
+}
+
+#stream-url-input {
+  flex: 1;
+  min-width: 120px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-bg);
+  color: var(--astro-text);
+  font-size: 12.5px;
+  outline: none;
+}
+
+#stream-url-input::placeholder {
+  color: var(--astro-muted);
+}
+
+#stream-url-input:focus {
+  border-color: var(--astro-border-strong);
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-control);
+  color: var(--astro-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--astro-control-hover);
+  border-color: var(--astro-border-strong);
+}
+
+.btn.is-active {
+  background: var(--astro-active-bg);
+  border-color: var(--astro-active-border);
+  color: var(--astro-text);
+}
+
+.btn-primary {
+  background: var(--astro-primary-bg);
+  color: var(--astro-primary-fg);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  border-color: transparent;
+}
+
+.btn-danger:hover {
+  border-color: var(--astro-danger);
+  color: var(--astro-danger);
+}
+
+.btn-sm {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.select-control {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-control);
+  color: var(--astro-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.select-control:hover {
+  background: var(--astro-control-hover);
+  border-color: var(--astro-border-strong);
+}
+
+.select-control option {
+  background: var(--astro-surface);
+  color: var(--astro-text);
+}
+
+/* Live Picker Drawer */
+.live-picker-drawer {
+  background: var(--astro-surface);
+  border-bottom: 1px solid var(--astro-border);
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.live-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.live-picker-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--astro-muted);
+}
+
+.live-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-control);
+  color: var(--astro-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.live-chip:hover {
+  background: var(--astro-control-hover);
+  border-color: var(--astro-border-strong);
+}
+
+.live-chip.is-added {
+  border-color: var(--astro-border-strong);
+  background: var(--astro-active-bg);
+}
+
+.live-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.live-chip-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--astro-live);
+}
+
+.live-chip.is-added .live-chip-badge {
+  color: var(--astro-text);
+}
+
+.live-picker-empty {
+  color: var(--astro-muted);
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+/* Stage & Empty State */
+#astrolabe-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#astrolabe-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Right Chat Panel */
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  min-width: 280px;
+  flex-shrink: 0;
+  background: var(--astro-surface);
+  border-left: 1px solid var(--astro-border);
+}
+
+.chat-panel[hidden] {
+  display: none;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--astro-border);
+  flex-shrink: 0;
+}
+
+.chat-header-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--astro-text);
+}
+
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-member-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--astro-border);
+  flex-shrink: 0;
+  max-height: 92px;
+  overflow-y: auto;
+}
+
+.chat-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-control);
+  color: var(--astro-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 150px;
+}
+
+.chat-member-chip span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-member-chip:hover {
+  background: var(--astro-control-hover);
+  color: var(--astro-text);
+}
+
+.chat-member-chip.is-active {
+  background: var(--astro-primary-bg);
+  color: var(--astro-primary-fg);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.chat-empty-msg {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--astro-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.chat-empty-msg[hidden] {
+  display: none;
+}
+
+.chat-browser-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #0e0f12;
+}
+
+.chat-browser-wrap[hidden] {
+  display: none;
+}
+
+/* Chat Resizer & Sync Button */
+.chat-resizer {
+  width: 5px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: var(--astro-bg);
+  border-left: 1px solid var(--astro-border);
+  transition: background 0.12s ease;
+}
+
+.chat-resizer[hidden] {
+  display: none;
+}
+
+.chat-resizer:hover,
+.chat-resizer.is-dragging {
+  background: var(--astro-border-strong);
+}
+
+.chat-sync-btn {
+  height: 22px;
+  padding: 0 7px;
+  margin-right: 4px;
+  border-radius: 4px;
+  border: 1px solid var(--astro-border);
+  background: var(--astro-control);
+  color: var(--astro-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chat-sync-btn:hover {
+  color: var(--astro-text);
+  background: var(--astro-control-hover);
+}
+
+.chat-sync-btn.is-active {
+  background: var(--astro-primary-bg);
+  color: var(--astro-primary-fg);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Grid Gutter Resizers */
+.grid-resizer-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.grid-resizer {
+  position: absolute;
+  pointer-events: auto;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.grid-resizer:hover,
+.grid-resizer.is-dragging {
+  background: rgba(236, 238, 242, 0.35);
+}
+
+.grid-resizer-col {
+  top: 4px;
+  bottom: 4px;
+  width: 8px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+}
+
+.grid-resizer-row {
+  left: 4px;
+  right: 4px;
+  height: 8px;
+  transform: translateY(-50%);
+  cursor: row-resize;
+}
+
+.drag-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: transparent;
+}
+
+.drag-shield[hidden] {
+  display: none;
+}
+
+/* Cinema / Immersive Mode */
+.cinema-top-trigger {
+  display: none;
+}
+
+#astrolabe-app.is-cinema .cinema-top-trigger {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  z-index: 25;
+}
+
+#astrolabe-app.is-cinema #astrolabe-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  transform: translateY(-100%);
+  transition: transform 0.18s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+#astrolabe-app.is-cinema .cinema-top-trigger:hover ~ #astrolabe-toolbar,
+#astrolabe-app.is-cinema #astrolabe-toolbar:hover,
+#astrolabe-app.is-cinema #astrolabe-toolbar:focus-within {
+  transform: translateY(0);
+}
+
+#astrolabe-app.is-cinema .astrolabe-grid {
+  gap: 2px;
+  padding: 2px;
+}
+
+#astrolabe-app.is-cinema .slot-card {
+  border-radius: 2px;
+  border-color: #181a20;
+}
+
+#astrolabe-app.is-cinema .slot-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(22, 23, 28, 0.88);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+#astrolabe-app.is-cinema .slot-card:hover .slot-header {
+  opacity: 1;
+}
+
+.chat-browser {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.empty-card {
+  max-width: 520px;
+  width: 100%;
+  padding: 28px 24px;
+  border-radius: 10px;
+  background: var(--astro-surface);
+  border: 1px solid var(--astro-border);
+  text-align: center;
+}
+
+.empty-logo {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 12px;
+  display: block;
+}
+
+.empty-card h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.empty-card p {
+  margin: 0 0 18px;
+  color: var(--astro-muted);
+  line-height: 1.5;
+  font-size: 13px;
+}
+
+.empty-live-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Multiview Grid */
+.astrolabe-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 4px;
+  padding: 4px;
+  grid-template-columns: repeat(var(--astro-cols, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--astro-rows, 1), minmax(0, 1fr));
+}
+
+.astrolabe-grid[hidden] {
+  display: none;
+}
+
+/* Focus / Spotlight mode */
+.astrolabe-grid.has-focus {
+  grid-template-columns: minmax(0, 1fr) var(--astro-focus-side-width, 280px);
+  grid-template-rows: none;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.astrolabe-grid.has-focus .slot-card.is-focused {
+  grid-column: 1;
+  grid-row: 1 / span var(--astro-side-count, 1);
+}
+
+.astrolabe-grid.has-focus .slot-card:not(.is-focused) {
+  grid-column: 2;
+}
+
+/* Slot Card */
+.slot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #000;
+  border: 1px solid var(--astro-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.slot-card.is-offline .slot-color-dot {
+  background: #525763 !important;
+}
+
+.slot-offline-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #f87171;
+  background: rgba(239, 83, 80, 0.14);
+  border: 1px solid rgba(239, 83, 80, 0.3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.slot-offline-badge[hidden] {
+  display: none;
+}
+
+.btn-offline-clean {
+  border-color: rgba(239, 83, 80, 0.45);
+  color: #fca5a5;
+}
+
+.btn-offline-clean:hover {
+  background: rgba(239, 83, 80, 0.16);
+  border-color: var(--astro-danger);
+  color: #fecaca;
+}
+
+.slot-card.is-solo {
+  border-color: var(--astro-solo);
+}
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  background: var(--astro-surface);
+  border-bottom: 1px solid var(--astro-border);
+  flex-shrink: 0;
+}
+
+.slot-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.slot-color-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.slot-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--astro-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.slot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border-radius: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--astro-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-btn svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.slot-btn:hover {
+  background: var(--astro-control-hover);
+  color: var(--astro-text);
+}
+
+.slot-btn.is-active {
+  background: var(--astro-primary-bg);
+  color: var(--astro-primary-fg);
+}
+
+.slot-btn.is-muted {
+  color: var(--astro-danger);
+}
+
+.slot-btn-close:hover {
+  color: var(--astro-danger);
+}
+
+.slot-browser-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: #000;
+}
+
+.slot-browser {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

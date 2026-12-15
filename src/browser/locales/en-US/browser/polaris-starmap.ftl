@@ -85,5 +85,9 @@ polaris-starmap-toggle-topsites = Show top sites
 polaris-starmap-toggle-sonar = Show Sonar live & schedule
 polaris-starmap-toggle-feeds = Show YouTube & X feeds
 polaris-starmap-toggle-community = Show Cafe notices & CHZZK VODs
+polaris-starmap-toggle-chrome-theme = Apply member color to browser toolbar
 polaris-starmap-toggle-activity = Show recent alerts & links
 polaris-starmap-switch-default-home = Switch to default Home screen
+
+polaris-starmap-open-astrolabe = Astrolabe
+polaris-starmap-open-splitview = Split View

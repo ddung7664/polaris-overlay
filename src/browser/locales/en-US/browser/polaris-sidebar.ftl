@@ -114,3 +114,21 @@ polaris-crewpass-detail-recent-title = Latest stream
 polaris-crewpass-detail-recent-date = Stream date
 polaris-crewpass-open-channel = Open Channel
 polaris-crewpass-close-detail = Close
+
+polaris-lighthouse-open-astrolabe = Open in Astrolabe
+polaris-lighthouse-open-splitview = 2-Pane Split View
+
+polaris-sidebar-menu-cabin =
+    .label = Cabin
+sidebar-menu-polaris-cabin-label =
+    .label = Cabin
+sidebar-menu-open-polaris-cabin-tooltip = Open Cabin — Container & multi-account spaces
+sidebar-menu-close-polaris-cabin-tooltip = Close Cabin
+polaris-cabin-title = Cabin
+polaris-cabin-header = Cabin
+polaris-cabin-intro = Isolate logins and cookies across CHZZK, YouTube, X alt accounts, or workspaces using container tabs.
+
+polaris-sidebar-menu-astrolabe = Astrolabe Multiview
+sidebar-menu-polaris-astrolabe-label = Astrolabe
+sidebar-menu-open-polaris-astrolabe-tooltip = Open Astrolabe Multiview
+sidebar-menu-close-polaris-astrolabe-tooltip = Open Astrolabe Multiview

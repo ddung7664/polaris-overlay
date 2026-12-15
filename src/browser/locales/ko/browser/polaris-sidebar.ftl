@@ -108,3 +108,21 @@ polaris-crewpass-detail-recent-title = 최근 방송 제목
 polaris-crewpass-detail-recent-date = 최근 방송 날짜
 polaris-crewpass-open-channel = 채널 열기
 polaris-crewpass-close-detail = 닫기
+
+polaris-lighthouse-open-astrolabe = 멀티뷰로 열기
+polaris-lighthouse-open-splitview = 2인 스플릿 뷰
+
+polaris-sidebar-menu-astrolabe = 아스트롤라베 멀티뷰
+sidebar-menu-polaris-astrolabe-label = 아스트롤라베
+sidebar-menu-open-polaris-astrolabe-tooltip = 아스트롤라베 멀티뷰 열기
+sidebar-menu-close-polaris-astrolabe-tooltip = 아스트롤라베 멀티뷰 열기
+
+polaris-sidebar-menu-cabin =
+    .label = 선실 (Cabin)
+sidebar-menu-polaris-cabin-label =
+    .label = 선실
+sidebar-menu-open-polaris-cabin-tooltip = 선실 열기 — 컨테이너 · 멀티 계정 공간 분리
+sidebar-menu-close-polaris-cabin-tooltip = 선실 닫기
+polaris-cabin-title = 선실
+polaris-cabin-header = 선실 (Cabin)
+polaris-cabin-intro = 치지직·유튜브·X 부계정이나 작업 공간을 컨테이너 탭으로 완전히 분리해 로그인과 쿠키를 독립 유지합니다.

@@ -75,7 +75,8 @@ main {
   letter-spacing: 0.1em;
 }
 
-#polaris-text {
+#polaris-text,
+.verse-text {
   margin: 0;
   font-family: Georgia, "Times New Roman", "Noto Serif KR", "Batang", serif;
   font-size: clamp(1.15rem, 2.2vw, 1.42rem);
@@ -85,7 +86,8 @@ main {
   word-break: keep-all;
 }
 
-#polaris-from {
+#polaris-from,
+.verse-from {
   margin: 2.2rem 0 0;
   font-family: Georgia, "Times New Roman", "Noto Serif KR", "Batang", serif;
   font-size: clamp(1.35rem, 2.5vw, 1.85rem);
@@ -93,7 +95,17 @@ main {
   color: #cbd5e1;
 }
 
-#polaris-from strong {
+.verse-divider {
+  text-align: center;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: rgba(110, 231, 183, 0.45);
+  margin: 2.2rem 0;
+  letter-spacing: 0.2em;
+}
+
+#polaris-from strong,
+.verse-from strong {
   color: #f8fafc;
 }
 

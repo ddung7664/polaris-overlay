@@ -1,0 +1,17 @@
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -474,5 +474,12 @@
+     module: "chrome://browser/content/preferences/config/polaris.mjs",
+     visible: () => true,
+   },
++  polarisSidebar: {
++    parent: "polaris",
++    l10nId: "polaris-sidebar-subpage-header",
++    groupIds: ["polarisSidebar"],
++    module: "chrome://browser/content/preferences/config/polaris.mjs",
++    visible: () => true,
++  },
+ });
+ 
+ var gLastCategory = { category: undefined, subcategory: undefined };

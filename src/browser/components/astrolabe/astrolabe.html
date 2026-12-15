@@ -1,0 +1,202 @@
+<!-- Copyright (C) 2026 ArenStudio (Project Polaris)
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src resource: chrome:; connect-src https: http: resource: chrome:; style-src 'unsafe-inline' resource: chrome:; object-src 'none'; img-src https: http: data: blob: chrome: resource: moz-icon: page-icon:;"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title data-l10n-id="polaris-astrolabe-title"></title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="chrome://branding/content/icon32.png"
+    />
+    <link rel="localization" href="branding/brand.ftl" />
+    <link rel="localization" href="browser/polaris-astrolabe.ftl" />
+    <link
+      rel="stylesheet"
+      href="chrome://browser/content/astrolabe/astrolabe.css"
+    />
+    <script src="chrome://browser/content/contentTheme.js"></script>
+    <script
+      type="module"
+      src="chrome://browser/content/astrolabe/astrolabe.mjs"
+    ></script>
+  </head>
+  <body>
+    <div id="astrolabe-app">
+      <div id="cinema-top-trigger" class="cinema-top-trigger"></div>
+      <div id="drag-shield" class="drag-shield" hidden></div>
+      <header id="astrolabe-toolbar">
+        <div class="toolbar-left">
+          <img
+            class="brand-logo"
+            src="chrome://branding/content/icon32.png"
+            alt=""
+          />
+          <h1 class="brand-title" data-l10n-id="polaris-astrolabe-heading"></h1>
+          <span id="slot-counter" class="slot-counter">0 / 15</span>
+        </div>
+
+        <form id="add-stream-form" class="toolbar-center">
+          <input
+            id="stream-url-input"
+            type="text"
+            data-l10n-id="polaris-astrolabe-url-input"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button
+            id="add-stream-btn"
+            type="submit"
+            class="btn btn-primary"
+            data-l10n-id="polaris-astrolabe-add-btn"
+          ></button>
+          <button
+            id="toggle-live-picker-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-live-picker-btn"
+          ></button>
+        </form>
+
+        <div class="toolbar-right">
+          <label class="layout-select-wrap">
+            <select id="layout-select" class="select-control">
+              <option value="auto" data-l10n-id="polaris-astrolabe-layout-auto"></option>
+              <option value="1" data-l10n-id="polaris-astrolabe-layout-1"></option>
+              <option value="2" data-l10n-id="polaris-astrolabe-layout-2"></option>
+              <option value="3" data-l10n-id="polaris-astrolabe-layout-3"></option>
+              <option value="4" data-l10n-id="polaris-astrolabe-layout-4"></option>
+            </select>
+          </label>
+          <button
+            id="clean-offline-btn"
+            type="button"
+            class="btn btn-offline-clean"
+            hidden
+          ></button>
+          <button
+            id="toggle-chat-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-chat-btn"
+          ></button>
+          <button
+            id="cinema-mode-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-cinema-btn"
+          ></button>
+          <button
+            id="video-only-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-video-only-btn"
+          ></button>
+          <button
+            id="native-split-btn"
+            type="button"
+            class="btn"
+            hidden
+            data-l10n-id="polaris-astrolabe-native-split-btn"
+          ></button>
+          <button
+            id="mute-all-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-mute-all-btn"
+          ></button>
+          <button
+            id="reload-all-btn"
+            type="button"
+            class="btn"
+            data-l10n-id="polaris-astrolabe-reload-all-btn"
+          ></button>
+          <button
+            id="clear-all-btn"
+            type="button"
+            class="btn btn-danger"
+            data-l10n-id="polaris-astrolabe-clear-all-btn"
+          ></button>
+        </div>
+      </header>
+
+      <section id="live-picker-drawer" class="live-picker-drawer" hidden>
+        <div class="live-picker-header">
+          <span class="live-picker-title" data-l10n-id="polaris-astrolabe-live-picker-title"></span>
+          <button
+            id="open-all-live-btn"
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-l10n-id="polaris-astrolabe-open-all-live-btn"
+          ></button>
+        </div>
+        <div id="live-picker-list" class="live-picker-list"></div>
+      </section>
+
+      <div id="astrolabe-body">
+        <main id="astrolabe-stage">
+          <div id="empty-state" class="empty-state">
+            <div class="empty-card">
+              <img
+                class="empty-logo"
+                src="chrome://branding/content/icon32.png"
+                alt=""
+              />
+              <h2 data-l10n-id="polaris-astrolabe-empty-title"></h2>
+              <p data-l10n-id="polaris-astrolabe-empty-desc"></p>
+              <div id="empty-live-chips" class="empty-live-chips"></div>
+              <div class="empty-actions">
+                <button
+                  id="empty-open-all-live-btn"
+                  type="button"
+                  class="btn btn-primary"
+                  hidden
+                  data-l10n-id="polaris-astrolabe-open-all-live-btn"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <div id="astrolabe-grid" class="astrolabe-grid" hidden></div>
+          <div id="grid-resizer-layer" class="grid-resizer-layer"></div>
+        </main>
+
+        <div id="chat-resizer" class="chat-resizer" hidden></div>
+        <aside id="chat-panel" class="chat-panel" hidden>
+          <div class="chat-header">
+            <span class="chat-header-title" data-l10n-id="polaris-astrolabe-chat-title"></span>
+            <div class="chat-header-actions">
+              <button
+                id="chat-sync-btn"
+                type="button"
+                class="chat-sync-btn"
+                data-l10n-id="polaris-astrolabe-chat-sync-btn"
+              ></button>
+              <button
+                id="chat-reload-btn"
+                type="button"
+                class="slot-btn"
+                data-l10n-id="polaris-astrolabe-slot-reload"
+              ></button>
+              <button
+                id="chat-close-btn"
+                type="button"
+                class="slot-btn slot-btn-close"
+                data-l10n-id="polaris-astrolabe-slot-close"
+              ></button>
+            </div>
+          </div>
+          <div id="chat-member-bar" class="chat-member-bar"></div>
+          <div id="chat-empty-msg" class="chat-empty-msg" hidden data-l10n-id="polaris-astrolabe-chat-unsupported"></div>
+          <div id="chat-browser-wrap" class="chat-browser-wrap"></div>
+        </aside>
+      </div>
+    </div>
+  </body>
+</html>
