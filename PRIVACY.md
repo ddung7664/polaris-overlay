@@ -25,7 +25,8 @@ Polaris는 사용자의 동의 없이 사용 데이터를 외부로 전송하지
    - **스타맵(StarMap) & 항해 일지(Logbook):** 활성화된 위젯에 한해 유튜브 공개 RSS/oEmbed(`www.youtube.com`, `i.ytimg.com`), 네이버 카페 공지 API(`apis.naver.com`), 치지직 공개 VOD API(`api.chzzk.naver.com`), X GraphQL(`x.com`, 로그인 시) 조회
 4. **DNS over HTTPS (DoH):** DNS 질의 암호화를 위해 기본값으로 **Quad9**(`https://dns.quad9.net/dns-query`)을 사용합니다. (`설정 > 개인 정보 및 보안`에서 변경 또는 해제 가능)
 5. **보조선(Tender) 외부 브라우저 핸드오프:** DRM(Widevine VMP) 제약 OTT URL 감지 시 로컬 OS API를 통해 사용자 PC에 설치된 외부 브라우저로 URL을 전달할 뿐, 외부 서버로 URL을 전송하지 않습니다.
-6. **확장 프로그램:** 기본 내장된 **uBlock Origin**의 공개 필터 목록 업데이트 및 사용자가 직접 설치·활성화한 확장 프로그램의 네트워크 요청
+6. **비콘(Beacon) 로컬 Discord 연동 & 오프라인 번역:** Discord Rich Presence는 외부 중계 서버 없이 로컬 Named Pipe(`\\.\pipe\discord-ipc-*`)로만 통신하며 사생활 보호 창은 항상 제외됩니다. 로컬 오프라인 번역(Firefox Translations) 역시 기기 내 모델로 동작해 웹 페이지 본문을 외부 번역 서버로 전송하지 않습니다.
+7. **확장 프로그램:** 기본 내장된 **uBlock Origin**의 공개 필터 목록 업데이트 및 사용자가 직접 설치·활성화한 확장 프로그램의 네트워크 요청
 
 ## 4. 자체 서버 무로그(Zero-Log) 운영 및 피드백 처리
 1. **업데이트 서버 무로그(Zero-Log) 원칙:** ArenStudio가 직접 운영하는 `https://updates.arenstudio.net`은 웹 서버(`access_log off`) 및 애플리케이션 설정을 통해 이용자의 접속 IP, 요청 일시, 요청 경로 등 어떠한 접속 로그도 디스크에 기록하거나 보관하지 않으며, 리버스 프록시에서 백엔드로 클라이언트 IP 헤더(`X-Real-IP`, `X-Forwarded-For`)도 전달하지 않습니다.

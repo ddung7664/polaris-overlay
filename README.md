@@ -15,20 +15,26 @@ Polaris는 **항해술(Celestial Navigation)** 콘셉트의 내장 모듈로 구
 * **소나 (`Sonar`) — 실시간 방송 및 일정 백그라운드 허브**
   * 치지직(CHZZK) 실시간 방송 상태 폴링, 오늘의 공식 방송 일정 동기화(`stellight.fans` 연동), 데스크톱 뱅온 알림(클릭 시 방송 탭 바로 열기)을 지원합니다.
 * **스타맵 (`StarMap`) — 커스텀 새 탭 & 홈 대시보드**
-  * 시계, 통합 검색창, 바로가기 타일, 소나 연동 실시간 뱅온·일정 요약, 유튜브·네이버 카페 공지·X(로그인 세션 기반)·치지직 다시보기 피드 및 배경/멤버 테마 커스터마이징을 제공합니다. (`about:preferences#polaris`에서 기본 홈과 언제든 전환 가능)
-* **등대 (`Lighthouse`), 항해 일지 (`Logbook`), 선원수첩 (`CrewPass`) — 사이드바 패널**
+  * 시계, 통합 검색창, 바로가기 타일, 소나 연동 실시간 뱅온·일정 요약, 유튜브·네이버 카페 공지·X(테마와 분리된 독립 구독, 최대 3명 · 요청 제한 보호)·치지직 다시보기 피드 및 화이트 기반 **폴라리스 오로라** / 멤버 테마·브라우저 UI 툴바 연동을 제공합니다. (`about:preferences#polaris`에서 기본 홈과 언제든 전환 가능)
+* **등대 (`Lighthouse`), 항해 일지 (`Logbook`), 선원수첩 (`CrewPass`), 선실 (`Cabin`) — 사이드바 패널**
   * **등대:** 실시간 방송·일정·공식 링크 및 사용자 클립/팬 링크 북마크를 한곳에서 확인합니다.
   * **항해 일지:** 뱅온 알림 이력과 치지직·유튜브 시청 기록(스텔라이브 필터 포함)을 조회합니다.
   * **선원수첩:** 브라우저 내 네이버/치지직 로그인 세션을 로컬에서 직접 읽어 팔로우 일수, 구독 개월 수, 최근 방송 정보를 표시합니다.
-* **브릿지 (`Bridge`) & Zen 스타일 UI/UX**
-  * 가로 탭 / 세로 탭 / 컴팩트 세로 탭(호버 확장) 3종 레이아웃, 둥근 콘텐츠 뷰포트, 컴팩트 툴바 밀도, 타 브라우저 데이터 가져오기, 치지직·미디어 최적화 프리셋 및 사용자 정의 미디어 규칙 편집기(`about:preferences#polarisMediaRules`)를 제공합니다.
+  * **선실 (`Cabin`):** Gecko 컨테이너 탭(`ContextualIdentityService`) 기반으로 치지직·유튜브·X 부계정 및 작업 공간의 로그인과 쿠키를 분리합니다.
+  * **미디어 재생 카드:** 다른 탭에서 재생 중인 방송·영상을 사이드바에서 바로 일시정지/재생, 음소거, 탭 이동할 수 있습니다.
+* **아스트롤라베 (`Astrolabe`) — 멀티뷰 & 스플릿 뷰**
+  * 2인 네이티브 스플릿 뷰 연동 및 최대 15인 동시 시청 전용 그리드 멀티뷰(`about:astrolabe`, 기본 전체 음소거 진입, 솔로 오디오 `S`, 포커스 확대 `Esc`, 영상만 보기, 창/채팅 경계선 드래그 및 더블클릭 초기화, 우측 멤버별 실시간 채팅)를 제공합니다.
+* **비콘 (`Beacon`) — 로컬 Discord Rich Presence**
+  * 외부 중계 서버 없이 로컬 Discord IPC(`\\.\pipe\discord-ipc-*`)로 치지직·유튜브·아스트롤라베 시청 상태를 표시합니다(사생활 보호 창 자동 제외, 프라이버시 모드 지원).
+* **브릿지 (`Bridge`) & 첫 실행 온보딩 · 내장 편의 기능**
+  * 가로 탭 / 세로 탭 / 컴팩트 세로 탭(호버 확장) 3종 레이아웃, 둥근 콘텐츠 뷰포트, 컴팩트 툴바 밀도, 첫 실행 온보딩 마법사, 타 브라우저 데이터 가져오기, 네이티브 구역 캡처(`Ctrl+Shift+S`)·로컬 오프라인 번역(Firefox Translations)·비활성 탭 자동 언로드 노출, 치지직·미디어 최적화 프리셋 및 사용자 정의 미디어 규칙 편집기(`about:preferences#polarisMediaRules`)를 제공합니다.
 * **보조선 (`Tender`) — DRM OTT 외부 브라우저 핸드오프**
   * Widevine VMP 제약이 있는 OTT 사이트(Netflix, Disney+, TVING, Wavve, Coupang Play 등) 감지 시 설치된 Chrome·Edge·Whale·Brave 등으로 안전하게 연결합니다.
-* **자체 네이티브 자동 업데이트 채널**
+* **자체 네이티브 자동 업데이트 채널 & 공식 웹 포털**
   * Gecko 내장 업데이터(`updater.exe`)와 Polaris 전용 RSA-4096 MAR 서명 검증을 통해 백그라운드 자동 업데이트 및 신속한 보안 핫픽스 배포를 지원합니다 (`updates.arenstudio.net` → GitHub Releases 2계층 자동 페일오버).
+  * 공식 웹 포털(`https://polaris.arenstudio.net`)에서 다운로드, 기능 소개, 도움말(`/help`), 이용약관(`/terms`), 개인정보처리방침(`/privacy`)을 제공합니다.
 * **프라이버시 & 기본 보안**
   * Mozilla Telemetry, Crash Reporter, Studies, Accounts/Sync, 내장 AI/Pocket/Suggest 비활성화, **Quad9 DNS over HTTPS (DoH)** 기본 적용, **uBlock Origin** 기본 내장.
-* **예정된 기능 (Roadmap):** **아스트롤라베 (`Astrolabe`)** — 2인 네이티브 스플릿 뷰 및 다인 동시 시청 그리드 멀티뷰.
 
 ---
 
@@ -39,7 +45,7 @@ Polaris는 **항해술(Celestial Navigation)** 콘셉트의 내장 모듈로 구
 ```text
 polaris-overlay/
 ├── branding/polaris/          # Polaris 브랜딩 오버레이 및 MAR 서명 공개키(certs/*.der)
-├── patches/                   # Firefox ESR 소스에 적용되는 순차 패치 (0001 ~ 0026)
+├── patches/                   # Firefox ESR 소스에 적용되는 순차 패치 (0001 ~ 0031)
 │   └── series                 # 패치 적용 순서 목록
 ├── policies/
 │   └── policies.json          # 엔터프라이즈 정책 (Telemetry/AI/Pocket 비활성화, uBlock Origin 필터 등)
