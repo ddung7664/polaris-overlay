@@ -24,6 +24,7 @@ Polaris는 **항해술(Celestial Navigation)** 콘셉트의 내장 모듈로 구
   * **미디어 재생 카드:** 다른 탭에서 재생 중인 방송·영상을 사이드바에서 바로 일시정지/재생, 음소거, 탭 이동할 수 있습니다.
 * **아스트롤라베 (`Astrolabe`) — 멀티뷰 & 스플릿 뷰**
   * 2인 네이티브 스플릿 뷰 연동 및 최대 15인 동시 시청 전용 그리드 멀티뷰(`about:astrolabe`, 기본 전체 음소거 진입, 솔로 오디오 `S`, 포커스 확대 `Esc`, 영상만 보기, 창/채팅 경계선 드래그 및 더블클릭 초기화, 우측 멤버별 실시간 채팅)를 제공합니다.
+  * **참고:** 현재 각 슬롯이 독립된 웹 플레이어로 동작해 CPU·GPU·메모리 부하가 크므로, **4인 이상의 방송을 한 번에 시청하는 것은 권장하지 않습니다.**
 * **비콘 (`Beacon`) — 로컬 Discord Rich Presence**
   * 외부 중계 서버 없이 로컬 Discord IPC(`\\.\pipe\discord-ipc-*`)로 치지직·유튜브·아스트롤라베 시청 상태를 표시합니다(사생활 보호 창 자동 제외, 프라이버시 모드 지원).
 * **브릿지 (`Bridge`) & 첫 실행 온보딩 · 내장 편의 기능**
@@ -35,6 +36,13 @@ Polaris는 **항해술(Celestial Navigation)** 콘셉트의 내장 모듈로 구
   * 공식 웹 포털(`https://polaris.arenstudio.net`)에서 다운로드, 기능 소개, 도움말(`/help`), 이용약관(`/terms`), 개인정보처리방침(`/privacy`)을 제공합니다.
 * **프라이버시 & 기본 보안**
   * Mozilla Telemetry, Crash Reporter, Studies, Accounts/Sync, 내장 AI/Pocket/Suggest 비활성화, **Quad9 DNS over HTTPS (DoH)** 기본 적용, **uBlock Origin** 기본 내장.
+
+### Next Update Milestone / 다음 업데이트 마일스톤 (`v0.2.1`)
+
+* **아스트롤라베 (`Astrolabe`) 멀티뷰 경량화 및 Gecko 엔진 최적화:**
+  * 비포커스/소형 슬롯 자동 저화질(ABR) 유도 및 프레임 레이트(FPS) 스로틀링을 통한 GPU·CPU 디코딩 부하 절감
+  * 엔진 네트워크·콘텐츠 정책 단계에서의 불필요 리소스(채팅 WebSocket·썸네일·트래커) 차단 및 비포커스 JS 타이머 스로틀링
+  * 비가시 슬롯 레이어 합성 중지, 전용 콘텐츠 프로세스 풀링 및 하이브리드 스트림 직결 재생 구조 검토
 
 ---
 
