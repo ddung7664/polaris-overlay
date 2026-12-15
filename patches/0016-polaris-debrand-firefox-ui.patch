@@ -37,13 +37,21 @@ diff --git a/browser/components/preferences/main.js b/browser/components/prefere
 diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
 --- a/browser/components/preferences/preferences.js
 +++ b/browser/components/preferences/preferences.js
-@@ -387,6 +387,5 @@
+@@ -298,6 +298,7 @@
+   experimental: {
+     l10nId: "settings-pane-labs-header",
+     iconSrc: "chrome://browser/skin/labs-16.svg",
+     groupIds: ["firefoxLabsFeatures"],
+     module: "chrome://browser/content/preferences/config/firefoxLabs.mjs",
++    visible: () => false,
+   },
+@@ -387,6 +388,5 @@
        "securityPrivacyWarnings",
        "etpStatus",
 -      "ipprotection",
        "cookiesAndSiteData2",
        "history2",
-@@ -409,6 +408,6 @@
+@@ -409,6 +409,6 @@
    sync: {
 -    l10nId: "account-sync-section",
 -    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
@@ -51,6 +59,16 @@ diff --git a/browser/components/preferences/preferences.js b/browser/components/
 +    iconSrc: "chrome://global/skin/icons/settings.svg",
      groupIds: [
        "defaultBrowserSync",
+@@ -424,7 +424,7 @@
+   moreFromMozilla: {
+     l10nId: "more-from-moz-page-header",
+     iconSrc: "chrome://browser/skin/preferences/mozilla-16.svg",
+     groupIds: ["moreFromMozillaPromo", "moreFromMozillaProducts"],
+     module: "chrome://browser/content/preferences/config/moreFromMozilla.mjs",
+-    visible: () => NimbusFeatures.moreFromMozilla.getVariable("enabled"),
++    visible: () => false,
+     replaces: "moreFromMozilla",
+   },
 @@ -554,8 +553,13 @@
    if (redesignEnabled) {
 -    categorySync.setAttribute("data-l10n-id", "pane-account-sync-title2");

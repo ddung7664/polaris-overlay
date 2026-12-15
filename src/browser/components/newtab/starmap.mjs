@@ -538,6 +538,7 @@ export class PolarisStarMap extends MozLitElement {
       observe: () => this.#loadPrefs(),
     };
     Services.prefs.addObserver(PREF_PREFIX, this.#prefObserver);
+    Services.prefs.addObserver(PREF_SELECTED_MEMBERS, this.#prefObserver);
 
     this.#clockTimer = setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -599,6 +600,7 @@ export class PolarisStarMap extends MozLitElement {
     if (this.#prefObserver) {
       try {
         Services.prefs.removeObserver(PREF_PREFIX, this.#prefObserver);
+        Services.prefs.removeObserver(PREF_SELECTED_MEMBERS, this.#prefObserver);
       } catch {}
       this.#prefObserver = null;
     }
@@ -1675,10 +1677,12 @@ export class PolarisStarMap extends MozLitElement {
       current.size === 0 || (allKeys.length && current.size >= allKeys.length)
         ? []
         : [...current];
+    this.selectedMembers = next;
     Services.prefs.setStringPref(PREF_SELECTED_MEMBERS, JSON.stringify(next));
   }
 
   #clearMemberFilter() {
+    this.selectedMembers = [];
     Services.prefs.setStringPref(PREF_SELECTED_MEMBERS, "[]");
   }
 

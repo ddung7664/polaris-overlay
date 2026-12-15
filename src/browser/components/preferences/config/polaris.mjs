@@ -978,36 +978,74 @@ Preferences.addSetting({
   get: () => "",
 });
 
-Preferences.addSetting({
+function registerPrivacyPrefSetting({ id, pref, get, set }) {
+  Preferences.addSetting(
+    class extends Preferences.AsyncSetting {
+      static id = id;
+
+      setup() {
+        const observer = { observe: () => this.emitChange() };
+        Services.prefs.addObserver(pref, observer);
+        return () => Services.prefs.removeObserver(pref, observer);
+      }
+
+      async get() {
+        return get();
+      }
+
+      async set(value) {
+        set(!!value);
+        this.emitChange();
+      }
+    }
+  );
+}
+
+registerPrivacyPrefSetting({
   id: "polarisPrivacyQueryStripping",
   pref: "privacy.query_stripping.enabled",
+  get: () => Services.prefs.getBoolPref("privacy.query_stripping.enabled", false),
   set: checked => {
-    Services.prefs.setBoolPref("privacy.query_stripping.enabled.pbmode", !!checked);
-    return !!checked;
+    Services.prefs.setBoolPref("privacy.query_stripping.enabled", checked);
+    Services.prefs.setBoolPref("privacy.query_stripping.enabled.pbmode", checked);
   },
 });
 
-Preferences.addSetting({
+registerPrivacyPrefSetting({
   id: "polarisPrivacyHttpsOnly",
   pref: "dom.security.https_only_mode",
+  get: () => Services.prefs.getBoolPref("dom.security.https_only_mode", false),
+  set: checked => {
+    Services.prefs.setBoolPref("dom.security.https_only_mode", checked);
+  },
 });
 
-Preferences.addSetting({
+registerPrivacyPrefSetting({
   id: "polarisPrivacyTcp",
   pref: "network.cookie.cookieBehavior",
-  get: prefVal => prefVal === 5,
-  set: checked => (checked ? 5 : 4),
+  get: () => Services.prefs.getIntPref("network.cookie.cookieBehavior", 5) === 5,
+  set: checked => {
+    Services.prefs.setIntPref("network.cookie.cookieBehavior", checked ? 5 : 4);
+  },
 });
 
-Preferences.addSetting({
+registerPrivacyPrefSetting({
   id: "polarisPrivacyFpp",
   pref: "privacy.fingerprintingProtection",
+  get: () =>
+    Services.prefs.getBoolPref("privacy.fingerprintingProtection", false),
+  set: checked => {
+    Services.prefs.setBoolPref("privacy.fingerprintingProtection", checked);
+  },
 });
 
-Preferences.addSetting({
+registerPrivacyPrefSetting({
   id: "polarisPrivacyQuad9Doh",
   pref: "network.trr.mode",
-  get: prefVal => prefVal === 2 || prefVal === 3,
+  get: () => {
+    const mode = Services.prefs.getIntPref("network.trr.mode", 0);
+    return mode === 2 || mode === 3;
+  },
   set: checked => {
     if (
       checked &&
@@ -1018,7 +1056,7 @@ Preferences.addSetting({
         "https://dns.quad9.net/dns-query"
       );
     }
-    return checked ? 2 : 0;
+    Services.prefs.setIntPref("network.trr.mode", checked ? 2 : 0);
   },
 });
 
