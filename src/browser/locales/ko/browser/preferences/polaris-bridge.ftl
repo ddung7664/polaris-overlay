@@ -45,3 +45,23 @@ polaris-bridge-floating-urlbar =
 polaris-bridge-import-data =
     .label = 다른 브라우저에서 데이터 가져오기
     .description = Chrome, Edge 등 다른 브라우저의 북마크, 비밀번호, 방문 기록을 가져옵니다.
+
+polaris-privacy-query-stripping =
+    .label = URL 추적 매개변수 자동 제거
+    .description = 링크에 붙은 utm_*, fbclid, gclid 등 광고·추적 쿼리 매개변수를 자동으로 잘라냅니다.
+
+polaris-privacy-https-only =
+    .label = HTTPS-Only 암호화 연결 강제
+    .description = 모든 웹사이트 접속을 암호화된 HTTPS로 업그레이드하고, 미지원 시 사전 경고를 표시합니다.
+
+polaris-privacy-tcp =
+    .label = Total Cookie Protection (사이트별 쿠키 격리)
+    .description = 모든 제3자 쿠키를 사이트별 독립 항아리(dFPI)에 가두어 사이트 간 추적 연동을 차단합니다.
+
+polaris-privacy-fpp =
+    .label = C++ 레벨 브라우저 핑거프린팅 방어
+    .description = 화면 해상도·캔버스·글꼴·하드웨어 지문 수집 시도를 네이티브 엔진 수준에서 완화합니다.
+
+polaris-privacy-quad9-doh =
+    .label = 스위스 무로그 Quad9 DNS-over-HTTPS (DoH)
+    .description = DNS 조회를 암호화된 Quad9 서버(dns.quad9.net)로 전송해 ISP 감청과 피싱 도메인을 차단합니다.

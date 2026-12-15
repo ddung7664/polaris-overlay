@@ -483,6 +483,7 @@ polaris-starmap {
   position: absolute;
   top: 2px;
   right: 2px;
+  z-index: 2;
   display: none;
   align-items: center;
   gap: 3px;

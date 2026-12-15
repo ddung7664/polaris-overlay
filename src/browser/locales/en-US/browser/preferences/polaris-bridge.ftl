@@ -45,3 +45,23 @@ polaris-bridge-floating-urlbar =
 polaris-bridge-import-data =
     .label = Import data from another browser
     .description = Bring bookmarks, passwords, and history from Chrome, Edge, or another browser.
+
+polaris-privacy-query-stripping =
+    .label = Strip tracking URL parameters
+    .description = Automatically removes tracking query parameters such as utm_* and fbclid from links.
+
+polaris-privacy-https-only =
+    .label = HTTPS-Only Mode
+    .description = Automatically upgrades connections to encrypted HTTPS and warns before loading unencrypted pages.
+
+polaris-privacy-tcp =
+    .label = Total Cookie Protection (dFPI)
+    .description = Confines cookies to the site where they were created so trackers cannot follow you across sites.
+
+polaris-privacy-fpp =
+    .label = Native fingerprinting protection
+    .description = Mitigates canvas, font, and hardware fingerprinting at the Gecko engine level.
+
+polaris-privacy-quad9-doh =
+    .label = Swiss no-log Quad9 DNS-over-HTTPS (DoH)
+    .description = Encrypts DNS queries through Quad9 (dns.quad9.net) to prevent ISP snooping and block malicious domains.

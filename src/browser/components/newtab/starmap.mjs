@@ -26,6 +26,7 @@ const PREF_SHOW_TOPSITES = "polaris.starmap.show_topsites";
 const PREF_SHOW_SONAR = "polaris.starmap.show_sonar";
 const PREF_SHOW_FEEDS = "polaris.starmap.show_feeds";
 const PREF_SHOW_COMMUNITY = "polaris.starmap.show_community";
+const PREF_SELECTED_MEMBERS = "polaris.sonar.selected_members";
 
 const CAFE_CLUB_ID = "29424353";
 const CAFE_NOTICE_MENU_ID = "130";
@@ -445,6 +446,7 @@ export class PolarisStarMap extends MozLitElement {
     bgDim: { type: Number },
     bgBlur: { type: Number },
     memberTheme: { type: String },
+    selectedMembers: { type: Array },
     showClock: { type: Boolean },
     clock24h: { type: Boolean },
     showSearch: { type: Boolean },
@@ -494,6 +496,7 @@ export class PolarisStarMap extends MozLitElement {
     this.bgDim = 30;
     this.bgBlur = 0;
     this.memberTheme = "";
+    this.selectedMembers = [];
     this.showClock = true;
     this.clock24h = false;
     this.showSearch = true;
@@ -653,6 +656,19 @@ export class PolarisStarMap extends MozLitElement {
     this.showCommunity = Services.prefs.getBoolPref(PREF_SHOW_COMMUNITY, true);
 
     try {
+      const rawSelected = Services.prefs.getStringPref(
+        PREF_SELECTED_MEMBERS,
+        "[]"
+      );
+      const parsedSelected = JSON.parse(rawSelected);
+      this.selectedMembers = Array.isArray(parsedSelected)
+        ? parsedSelected.filter(Boolean)
+        : [];
+    } catch {
+      this.selectedMembers = [];
+    }
+
+    try {
       const raw = Services.prefs.getStringPref(PREF_SHORTCUTS, "");
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -777,7 +793,7 @@ export class PolarisStarMap extends MozLitElement {
             .filter(r => r.status === "fulfilled")
             .flatMap(r => r.value)
             .sort((a, b) => b.ts - a.ts)
-            .slice(0, 6);
+            .slice(0, 24);
           if (merged.length) {
             feedCache.chzzkVods = merged;
             feedCache.chzzkVodsTs = Date.now();
@@ -854,6 +870,7 @@ export class PolarisStarMap extends MozLitElement {
                     videoId,
                     title,
                     author,
+                    channelKey: ch.key,
                     published,
                     publishedTs: Date.parse(published) || 0,
                     url: `https://www.youtube.com/watch?v=${videoId}`,
@@ -868,7 +885,7 @@ export class PolarisStarMap extends MozLitElement {
             .filter(r => r.status === "fulfilled")
             .flatMap(r => r.value)
             .sort((a, b) => b.publishedTs - a.publishedTs)
-            .slice(0, 6);
+            .slice(0, 30);
 
           if (merged.length) {
             feedCache.videos = merged;
@@ -1639,13 +1656,46 @@ export class PolarisStarMap extends MozLitElement {
     `;
   }
 
+  #isMemberSelected(key) {
+    if (!this.selectedMembers?.length) {
+      return true;
+    }
+    return this.selectedMembers.includes(key);
+  }
+
+  #toggleMemberFilter(key) {
+    const allKeys = (this.snapshot?.channels || []).map(c => c.key);
+    const current = new Set(this.selectedMembers || []);
+    if (current.has(key)) {
+      current.delete(key);
+    } else {
+      current.add(key);
+    }
+    const next =
+      current.size === 0 || (allKeys.length && current.size >= allKeys.length)
+        ? []
+        : [...current];
+    Services.prefs.setStringPref(PREF_SELECTED_MEMBERS, JSON.stringify(next));
+  }
+
+  #clearMemberFilter() {
+    Services.prefs.setStringPref(PREF_SELECTED_MEMBERS, "[]");
+  }
+
   #renderSonar() {
     if (!this.showSonar) {
       return nothing;
     }
-    const channels = this.snapshot?.channels || [];
+    const allChannels = this.snapshot?.channels || [];
+    const channels = allChannels.filter(ch => this.#isMemberSelected(ch.key));
     const liveChannels = channels.filter(ch => ch.live?.isLive);
-    const schedules = this.snapshot?.schedules || [];
+    const allSchedules = this.snapshot?.schedules || [];
+    const schedules = this.selectedMembers?.length
+      ? allSchedules.filter(item => {
+          const matched = allChannels.find(c => c.name === item.stellarName);
+          return matched ? this.#isMemberSelected(matched.key) : false;
+        })
+      : allSchedules;
 
     return html`
       <div class="starmap-deck">
@@ -1657,6 +1707,21 @@ export class PolarisStarMap extends MozLitElement {
                 data-l10n-id="polaris-starmap-sonar-live-heading"
               ></h2>
               <span class="starmap-count-badge">${liveChannels.length}</span>
+              ${this.selectedMembers?.length
+                ? html`
+                    <button
+                      type="button"
+                      class="starmap-icon-btn"
+                      data-l10n-id="polaris-starmap-filter-active"
+                      data-l10n-args=${JSON.stringify({
+                        count: this.selectedMembers.length,
+                      })}
+                      @click=${() => {
+                        this.customizeOpen = true;
+                      }}
+                    ></button>
+                  `
+                : nothing}
             </div>
             <button
               type="button"
@@ -1786,7 +1851,7 @@ export class PolarisStarMap extends MozLitElement {
             ? html`
                 <div class="starmap-schedule-list">
                   ${schedules.map(item => {
-                    const matchedChannel = channels.find(
+                    const matchedChannel = allChannels.find(
                       c => c.name === item.stellarName
                     );
                     const color = getMemberColor(matchedChannel || item);
@@ -2007,6 +2072,41 @@ export class PolarisStarMap extends MozLitElement {
         <div class="starmap-drawer-section">
           <h4
             class="starmap-drawer-section-title"
+            data-l10n-id="polaris-starmap-customize-filter-section"
+          ></h4>
+
+          <div class="starmap-theme-grid">
+            <button
+              type="button"
+              class="starmap-theme-chip ${!this.selectedMembers?.length
+                ? "active"
+                : ""}"
+              @click=${() => this.#clearMemberFilter()}
+            >
+              <span data-l10n-id="polaris-starmap-filter-all"></span>
+            </button>
+
+            ${(this.snapshot?.channels || []).map(ch => {
+              const isSelected = this.selectedMembers?.includes(ch.key);
+              const color = getMemberColor(ch);
+              return html`
+                <button
+                  type="button"
+                  class="starmap-theme-chip ${isSelected ? "active" : ""}"
+                  style=${`--chip-color: ${color}`}
+                  @click=${() => this.#toggleMemberFilter(ch.key)}
+                >
+                  <span class="starmap-theme-dot"></span>
+                  <span>${ch.name}</span>
+                </button>
+              `;
+            })}
+          </div>
+        </div>
+
+        <div class="starmap-drawer-section">
+          <h4
+            class="starmap-drawer-section-title"
             data-l10n-id="polaris-starmap-customize-widgets-section"
           ></h4>
 
@@ -2133,6 +2233,15 @@ export class PolarisStarMap extends MozLitElement {
     if (!this.showFeeds) {
       return nothing;
     }
+    const visibleVideos = (
+      this.selectedMembers?.length
+        ? this.youtubeVideos.filter(
+            v =>
+              v.channelKey === "stellive-official" ||
+              this.#isMemberSelected(v.channelKey)
+          )
+        : this.youtubeVideos
+    ).slice(0, 6);
     return html`
       <div class="starmap-deck-secondary">
         <section class="starmap-panel">
@@ -2152,10 +2261,10 @@ export class PolarisStarMap extends MozLitElement {
             ></button>
           </div>
 
-          ${this.youtubeVideos.length
+          ${visibleVideos.length
             ? html`
                 <div class="starmap-video-grid">
-                  ${this.youtubeVideos.map(
+                  ${visibleVideos.map(
                     v => html`
                       <a
                         class="starmap-video-card"
@@ -2395,6 +2504,11 @@ export class PolarisStarMap extends MozLitElement {
     if (!this.showCommunity) {
       return nothing;
     }
+    const visibleVods = (
+      this.selectedMembers?.length
+        ? this.chzzkVods.filter(vod => this.#isMemberSelected(vod.memberKey))
+        : this.chzzkVods
+    ).slice(0, 6);
     return html`
       <div class="starmap-deck-secondary">
         <section class="starmap-panel">
@@ -2461,10 +2575,10 @@ export class PolarisStarMap extends MozLitElement {
             </div>
           </div>
 
-          ${this.chzzkVods.length
+          ${visibleVods.length
             ? html`
                 <div class="starmap-community-list">
-                  ${this.chzzkVods.map(vod => {
+                  ${visibleVods.map(vod => {
                     const matchedCh = (this.snapshot?.channels || []).find(
                       c => c.key === vod.memberKey || c.name === vod.memberName
                     );

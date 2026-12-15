@@ -10,11 +10,16 @@ diff --git a/browser/components/BrowserGlue.sys.mjs b/browser/components/Browser
    PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
    ProfileDataUpgrader:
      "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs",
-@@ -416,6 +417,7 @@ BrowserGlue.prototype = {
+@@ -416,6 +417,12 @@ BrowserGlue.prototype = {
  
      lazy.PolarisMediaOptimizer.init();
      lazy.PolarisSonar.init();
 +    lazy.PolarisTender.init();
++    console.log(
++      "\n" +
++        "  ✦  Project Polaris — Navigate Free.\n" +
++        '     "If you\'re reading this, you already own the ship."\n'
++    );
  
      lazy.BrowserUtils.callModulesFromCategory({
        categoryName: "browser-before-ui-startup",

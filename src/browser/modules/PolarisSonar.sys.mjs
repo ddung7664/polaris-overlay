@@ -16,6 +16,7 @@ const PREF_SONAR_ENABLED = "polaris.sonar.enabled";
 const PREF_SONAR_POLL_INTERVAL = "polaris.sonar.poll_interval_sec";
 const PREF_SONAR_NOTIFY_LIVE = "polaris.sonar.notify_on_live";
 const PREF_SONAR_SCHEDULE_URL = "polaris.sonar.schedule_api_url";
+const PREF_SONAR_SELECTED_MEMBERS = "polaris.sonar.selected_members";
 
 const CHZZK_PUBLIC_API = "https://api.chzzk.naver.com";
 const DEFAULT_SCHEDULE_URL = "https://stellight.fans/api/v1";
@@ -73,6 +74,7 @@ class PolarisSonarImpl {
   #pollIntervalSec = 60;
   #notifyOnLive = true;
   #scheduleApiUrl = DEFAULT_SCHEDULE_URL;
+  #selectedMembers = new Set();
 
   #liveStates = new Map();
   #memberMetaMap = new Map();
@@ -167,6 +169,18 @@ class PolarisSonarImpl {
       .getStringPref(PREF_SONAR_SCHEDULE_URL, DEFAULT_SCHEDULE_URL)
       .trim()
       .replace(/\/$/, "");
+    try {
+      const rawSelected = Services.prefs.getStringPref(
+        PREF_SONAR_SELECTED_MEMBERS,
+        "[]"
+      );
+      const parsed = JSON.parse(rawSelected);
+      this.#selectedMembers = new Set(
+        Array.isArray(parsed) ? parsed.filter(Boolean) : []
+      );
+    } catch {
+      this.#selectedMembers = new Set();
+    }
   }
 
   #scheduleNextPing(delayMs) {
@@ -367,8 +381,12 @@ class PolarisSonarImpl {
             this.#recordNotifiedLiveId(liveKey);
           } else if (!prev.isLive && !this.#notifiedLiveIds.has(liveKey)) {
             this.#recordNotifiedLiveId(liveKey);
-            this.#recordLogbookEntry(status, liveKey, this.#notifyOnLive);
-            if (this.#notifyOnLive) {
+            const memberAllowed =
+              this.#selectedMembers.size === 0 ||
+              this.#selectedMembers.has(status.key);
+            const shouldNotify = this.#notifyOnLive && memberAllowed;
+            this.#recordLogbookEntry(status, liveKey, shouldNotify);
+            if (shouldNotify) {
               this.#triggerNotification(status);
             }
           }

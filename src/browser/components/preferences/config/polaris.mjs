@@ -979,6 +979,50 @@ Preferences.addSetting({
 });
 
 Preferences.addSetting({
+  id: "polarisPrivacyQueryStripping",
+  pref: "privacy.query_stripping.enabled",
+  set: checked => {
+    Services.prefs.setBoolPref("privacy.query_stripping.enabled.pbmode", !!checked);
+    return !!checked;
+  },
+});
+
+Preferences.addSetting({
+  id: "polarisPrivacyHttpsOnly",
+  pref: "dom.security.https_only_mode",
+});
+
+Preferences.addSetting({
+  id: "polarisPrivacyTcp",
+  pref: "network.cookie.cookieBehavior",
+  get: prefVal => prefVal === 5,
+  set: checked => (checked ? 5 : 4),
+});
+
+Preferences.addSetting({
+  id: "polarisPrivacyFpp",
+  pref: "privacy.fingerprintingProtection",
+});
+
+Preferences.addSetting({
+  id: "polarisPrivacyQuad9Doh",
+  pref: "network.trr.mode",
+  get: prefVal => prefVal === 2 || prefVal === 3,
+  set: checked => {
+    if (
+      checked &&
+      !Services.prefs.getStringPref("network.trr.uri", "").trim()
+    ) {
+      Services.prefs.setStringPref(
+        "network.trr.uri",
+        "https://dns.quad9.net/dns-query"
+      );
+    }
+    return checked ? 2 : 0;
+  },
+});
+
+Preferences.addSetting({
   id: "polarisSonarEnabled",
   pref: "polaris.sonar.enabled",
 });
@@ -1306,6 +1350,31 @@ SettingGroupManager.registerGroups({
       {
         id: "polarisBuiltinContentBlocker",
         l10nId: "polaris-builtin-content-blocker",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisPrivacyQueryStripping",
+        l10nId: "polaris-privacy-query-stripping",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisPrivacyHttpsOnly",
+        l10nId: "polaris-privacy-https-only",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisPrivacyTcp",
+        l10nId: "polaris-privacy-tcp",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisPrivacyFpp",
+        l10nId: "polaris-privacy-fpp",
+        control: "moz-toggle",
+      },
+      {
+        id: "polarisPrivacyQuad9Doh",
+        l10nId: "polaris-privacy-quad9-doh",
         control: "moz-toggle",
       },
     ],

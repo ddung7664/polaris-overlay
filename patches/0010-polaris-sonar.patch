@@ -56,7 +56,7 @@ diff --git a/modules/libpref/init/all.js b/modules/libpref/init/all.js
 index 2e28bf0822..dca10e44d0 100644
 --- a/modules/libpref/init/all.js
 +++ b/modules/libpref/init/all.js
-@@ -4134,3 +4134,9 @@ pref("polaris.media.error_autoreload.enabled", false);
+@@ -4134,3 +4134,10 @@ pref("polaris.media.error_autoreload.enabled", false);
  pref("polaris.media.auto_reward_click.enabled", false);
  pref("polaris.media.site_hooks.config", "{}");
  pref("polaris.media.media_block_rules", "[]");
@@ -66,3 +66,4 @@ index 2e28bf0822..dca10e44d0 100644
 +pref("polaris.sonar.poll_interval_sec", 60);
 +pref("polaris.sonar.notify_on_live", true);
 +pref("polaris.sonar.schedule_api_url", "https://stellight.fans/api/v1");
++pref("polaris.sonar.selected_members", "[]");

@@ -32,3 +32,42 @@ diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/about
        </hbox>
        <description id="trademark" data-l10n-id="trademarkInfo"></description>
      </vbox>
+diff --git a/browser/base/jar.mn b/browser/base/jar.mn
+index 416391b3ec..a3e767d426 100644
+--- a/browser/base/jar.mn
++++ b/browser/base/jar.mn
+@@ -13,6 +13,8 @@ browser.jar:
+         content/browser/aboutRobots.xhtml             (content/aboutRobots.xhtml)
+         content/browser/aboutRobots.js                (content/aboutRobots.js)
+         content/browser/aboutRobots.css               (content/aboutRobots.css)
++        content/browser/aboutPolaris.html             (content/aboutPolaris.html)
++        content/browser/aboutPolaris.css              (content/aboutPolaris.css)
+         content/browser/logos/etp-mobile.svg          (content/logos/etp-mobile.svg)
+         content/browser/logos/fxa-logo.svg            (content/logos/fxa-logo.svg)
+         content/browser/logos/ipprotection-states.svg  (content/logos/ipprotection-states.svg)
+diff --git a/browser/components/about/AboutRedirector.cpp b/browser/components/about/AboutRedirector.cpp
+index d21ebc9cc4..e9752b2908 100644
+--- a/browser/components/about/AboutRedirector.cpp
++++ b/browser/components/about/AboutRedirector.cpp
+@@ -86,6 +86,9 @@ static const RedirEntry kRedirMap[] = {
+          nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"policies", "chrome://browser/content/policies/aboutPolicies.html",
+      nsIAboutModule::ALLOW_SCRIPT | nsIAboutModule::IS_SECURE_CHROME_UI},
++    {"polaris", "chrome://browser/content/aboutPolaris.html",
++     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
++         nsIAboutModule::HIDE_FROM_ABOUTABOUT},
+     {"privatebrowsing", "chrome://browser/content/aboutPrivateBrowsing.html",
+      nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |
+          nsIAboutModule::URI_MUST_LOAD_IN_CHILD | nsIAboutModule::ALLOW_SCRIPT |
+diff --git a/browser/components/about/components.conf b/browser/components/about/components.conf
+index 6d439f1746..d25e7a143c 100644
+--- a/browser/components/about/components.conf
++++ b/browser/components/about/components.conf
+@@ -16,6 +16,7 @@ pages = [
+     'messagepreview',
+     'opentabs',
+     'policies',
++    'polaris',
+     'preferences',
+     'privatebrowsing',
+     'protections',
