@@ -1119,7 +1119,7 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/browser/modules/PolarisTheme.sys.mjs
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,196 @@
 +/* Copyright (C) 2026 ArenStudio (Project Polaris)
 + * SPDX-License-Identifier: GPL-3.0-or-later */
 +
@@ -1244,7 +1244,8 @@ index 0000000..1111111
 +      const ch = (snap?.channels || []).find(c => c.key === memberKey);
 +      if (
 +        typeof ch?.personalColor === "string" &&
-+        /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(ch.personalColor.trim())
++        /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(ch.personalColor.trim()) &&
++        ch.personalColor.trim().toUpperCase() !== "#867DDA"
 +      ) {
 +        return ch.personalColor.trim();
 +      }

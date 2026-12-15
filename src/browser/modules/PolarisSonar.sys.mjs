@@ -23,23 +23,23 @@ const DEFAULT_SCHEDULE_URL = "https://stellight.fans/api/v1";
 
 const STELLIVE_ROSTER = [
   // 1기 — 에버리스 (EVERYS)
-  { key: "ayatsuno-yuni", id: "45e71a76e949e16a34764deb962f9d9f", name: "아야츠노 유니", gen: 1, genName: "에버리스" },
-  { key: "sakihane-fuya", id: "36ddb9bb4f17593b60f1b63cec86611d", name: "사키하네 후야", gen: 1, genName: "에버리스" },
+  { key: "ayatsuno-yuni", id: "45e71a76e949e16a34764deb962f9d9f", name: "아야츠노 유니", gen: 1, genName: "에버리스", color: "#B77DE4" },
+  { key: "sakihane-fuya", id: "36ddb9bb4f17593b60f1b63cec86611d", name: "사키하네 후야", gen: 1, genName: "에버리스", color: "#5C437C" },
   // 2기 — 유니버스 (UNIVERSE)
-  { key: "neneko-mashiro", id: "4515b179f86b67b4981e16190817c580", name: "네네코 마시로", gen: 2, genName: "유니버스" },
-  { key: "akane-lize", id: "4325b1d5bbc321fad3042306646e2e50", name: "아카네 리제", gen: 2, genName: "유니버스" },
-  { key: "shirayuki-hina", id: "b044e3a3b9259246bc92e863e7d3f3b8", name: "시라유키 히나", gen: 2, genName: "유니버스" },
-  { key: "arahashi-tabi", id: "a6c4ddb09cdb160478996007bff35296", name: "아라하시 타비", gen: 2, genName: "유니버스" },
+  { key: "neneko-mashiro", id: "4515b179f86b67b4981e16190817c580", name: "네네코 마시로", gen: 2, genName: "유니버스", color: "#757875" },
+  { key: "akane-lize", id: "4325b1d5bbc321fad3042306646e2e50", name: "아카네 리제", gen: 2, genName: "유니버스", color: "#D34344" },
+  { key: "shirayuki-hina", id: "b044e3a3b9259246bc92e863e7d3f3b8", name: "시라유키 히나", gen: 2, genName: "유니버스", color: "#DFB387" },
+  { key: "arahashi-tabi", id: "a6c4ddb09cdb160478996007bff35296", name: "아라하시 타비", gen: 2, genName: "유니버스", color: "#50D3F0" },
   // 3기 — 클리셰 (CLICHÉ)
-  { key: "tenko-shibuki", id: "64d76089fba26b180d9c9e48a32600d9", name: "텐코 시부키", gen: 3, genName: "클리셰" },
-  { key: "hanako-nana", id: "4d812b586ff63f8a2946e64fa860bbf5", name: "하나코 나나", gen: 3, genName: "클리셰" },
-  { key: "yuzuha-riko", id: "8fd39bb8de623317de90654718638b10", name: "유즈하 리코", gen: 3, genName: "클리셰" },
-  { key: "aokumo-rin", id: "516937b5f85cbf2249ce31b0ad046b0f", name: "아오쿠모 린", gen: 3, genName: "클리셰" },
+  { key: "tenko-shibuki", id: "64d76089fba26b180d9c9e48a32600d9", name: "텐코 시부키", gen: 3, genName: "클리셰", color: "#9B89BD" },
+  { key: "hanako-nana", id: "4d812b586ff63f8a2946e64fa860bbf5", name: "하나코 나나", gen: 3, genName: "클리셰", color: "#FF8CA1" },
+  { key: "yuzuha-riko", id: "8fd39bb8de623317de90654718638b10", name: "유즈하 리코", gen: 3, genName: "클리셰", color: "#6DD65C" },
+  { key: "aokumo-rin", id: "516937b5f85cbf2249ce31b0ad046b0f", name: "아오쿠모 린", gen: 3, genName: "클리셰", color: "#7299F4" },
   // 4기 — 어비스 (ABYSS)
-  { key: "shizuki-toa", id: "2299fad4bebb504b0978e1ec08b2f7d3", name: "시즈키 토아", gen: 4, genName: "어비스" },
-  { key: "cogane-rang", id: "c657aa3592260a2b59669a72ec151936", name: "코가네 랑", gen: 4, genName: "어비스" },
-  { key: "hanayo-hiyori", id: "49d2c3cf8f0b2843d934ec15e82bb54c", name: "하나요 히요리", gen: 4, genName: "어비스" },
-  { key: "tokino-mary", id: "792acf9ca28b42918710327e14b06b68", name: "토키노 메리", gen: 4, genName: "어비스" },
+  { key: "shizuki-toa", id: "2299fad4bebb504b0978e1ec08b2f7d3", name: "시즈키 토아", gen: 4, genName: "어비스", color: "#BC43A4" },
+  { key: "cogane-rang", id: "c657aa3592260a2b59669a72ec151936", name: "코가네 랑", gen: 4, genName: "어비스", color: "#C19731" },
+  { key: "hanayo-hiyori", id: "49d2c3cf8f0b2843d934ec15e82bb54c", name: "하나요 히요리", gen: 4, genName: "어비스", color: "#F89BBD" },
+  { key: "tokino-mary", id: "792acf9ca28b42918710327e14b06b68", name: "토키노 메리", gen: 4, genName: "어비스", color: "#D9BE69" },
 ];
 
 function getGroupRank(member) {
@@ -227,7 +227,7 @@ class PolarisSonarImpl {
       const hexMatch = rawColor.match(
         /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
       );
-      const personalColor = hexMatch ? `#${hexMatch[1]}` : "#867DDA";
+      const personalColor = hexMatch ? `#${hexMatch[1]}` : ch.color || "#867DDA";
       return {
         key: ch.key,
         channelId: ch.id,

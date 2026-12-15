@@ -707,7 +707,7 @@ new file mode 100644
 index 0000000..1111111
 --- /dev/null
 +++ b/browser/base/content/polaris-onboarding.mjs
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,325 @@
 +/* Copyright (C) 2026 ArenStudio (Project Polaris)
 + * SPDX-License-Identifier: GPL-3.0-or-later */
 +
@@ -731,7 +731,7 @@ index 0000000..1111111
 +  { id: "shizuki-toa", name: "시즈키 토아", color: "#BC43A4" },
 +  { id: "cogane-rang", name: "코가네 랑", color: "#C19731" },
 +  { id: "hanayo-hiyori", name: "하나요 히요리", color: "#F89BBD" },
-+  { id: "tokino-mary", name: "토키노 마리", color: "#D9BE69" },
++  { id: "tokino-mary", name: "토키노 메리", color: "#D9BE69" },
 +];
 +
 +const TOTAL_STEPS = 5;
@@ -847,14 +847,24 @@ index 0000000..1111111
 +    grid.firstChild.remove();
 +  }
 +  let members = FALLBACK_MEMBERS;
++  const fallbackColorMap = new Map(
++    FALLBACK_MEMBERS.map(m => [m.id, m.color])
++  );
 +  try {
 +    const snap = lazy.PolarisSonar.getSnapshot();
 +    if (Array.isArray(snap?.channels) && snap.channels.length) {
-+      members = snap.channels.map(c => ({
-+        id: c.key,
-+        name: c.name || c.key,
-+        color: c.personalColor || "#38bdf8",
-+      }));
++      members = snap.channels.map(c => {
++        const raw = typeof c.personalColor === "string" ? c.personalColor.trim() : "";
++        const validColor =
++          raw && raw.toUpperCase() !== "#867DDA"
++            ? raw
++            : fallbackColorMap.get(c.key) || "#38bdf8";
++        return {
++          id: c.key,
++          name: c.name || c.key,
++          color: validColor,
++        };
++      });
 +    }
 +  } catch {}
 +
@@ -1503,7 +1513,7 @@ diff --git a/browser/components/sidebar/sidebar-main.css b/browser/components/si
 index a8369dd..9ce295e 100644
 --- a/browser/components/sidebar/sidebar-main.css
 +++ b/browser/components/sidebar/sidebar-main.css
-@@ -185,3 +185,130 @@
+@@ -185,3 +185,132 @@
  .bottom-actions {
    align-self: end;
  }
@@ -1511,15 +1521,17 @@ index a8369dd..9ce295e 100644
 +/* Polaris Sidebar Media Playback Card */
 +.polaris-media-mini {
 +  position: relative;
-+  display: flex;
++  display: inline-flex;
++  align-items: center;
 +  justify-content: center;
-+  padding-block: var(--space-xsmall);
++  margin-inline: var(--space-medium);
++  margin-block: var(--space-xxsmall);
 +}
 +
 +.polaris-media-dot {
 +  position: absolute;
-+  bottom: 4px;
-+  right: 8px;
++  bottom: 2px;
++  right: 2px;
 +  width: 7px;
 +  height: 7px;
 +  border-radius: 50%;
